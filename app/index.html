@@ -107,7 +107,7 @@ label.it input:checked{animation:check .3s ease}
 <header class="band"><div class="wrap">
 <a href="../" style="display:inline-block;color:#c9d6cc;font-size:14px;font-weight:600;text-decoration:none;padding:6px 0;margin-bottom:6px">← Início</a>
 <h1>Dieta do Rapé</h1>
-<p class="sub" id="sub">Sem sal, sem açúcar e sem carne. Ovo liberado.</p>
+<p class="sub" id="sub" hidden></p>
 <div class="grid intro" id="grid" aria-label="Dias da dieta"></div>
 <p class="status" id="status"></p>
 </div></header>
@@ -271,7 +271,7 @@ for(let i=0;i<cfg.days;i++){if(i%7===0)h+='<div class="wk">Semana '+(i/7+1)+'</d
 h+='<button class="'+cls.join(' ')+'" style="--i:'+i+'" data-i="'+i+'" aria-label="Dia '+(i+1)+(cfg.start?', '+DOWS[d.getDay()]+' '+fmt(d):'')+'">'+(i+1)+'<small>'+(cfg.start?AB[d.getDay()]:'&nbsp;')+'</small></button>'}
 grid.innerHTML=h;
 const s=document.getElementById('status');
-document.getElementById('sub').textContent='Sem sal, sem açúcar e sem carne. Ovo liberado.'+(cfg.start?' De '+fmt(PLAN[0].dt)+' a '+fmt(PLAN[cfg.days-1].dt)+'.':'');
+document.getElementById('sub').textContent=cfg.start?'De '+fmt(PLAN[0].dt)+' a '+fmt(PLAN[cfg.days-1].dt)+'.':'';document.getElementById('sub').hidden=!cfg.start;
 if(!cfg.start)s.textContent=cfg.days+' dias. Escolha quando a sua dieta começa para ver as datas.';
 else if(ti<0)s.textContent='Começa em '+DOWS[PLAN[0].dt.getDay()].toLowerCase()+', '+fmt(PLAN[0].dt)+'. Faltam '+(-ti)+(ti===-1?' dia.':' dias.');
 else if(ti<cfg.days)s.textContent='Hoje é o dia '+(ti+1)+' de '+cfg.days+'.';
