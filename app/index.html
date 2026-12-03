@@ -205,6 +205,7 @@ const DEF=()=>({start:'',days:21,no:[],temp:TEMPS.map(t=>t[0]),eq:[],time:'pouco
 let cfg,saved=false;
 try{const s=JSON.parse(localStorage.getItem('rape-cfg-v1')||'null');if(s){cfg=Object.assign(DEF(),s);saved=true}}catch(e){}
 if(!cfg)cfg=DEF();
+try{const q=new URLSearchParams(location.search).get('c');if(q){const o=JSON.parse(atob(q.replace(/-/g,'+').replace(/_/g,'/')));if(o&&typeof o==='object'){cfg=Object.assign(DEF(),o);saved=true;try{localStorage.setItem('rape-cfg-v1',JSON.stringify(cfg))}catch(e){}}history.replaceState(null,'',location.pathname)}}catch(e){}
 const save=()=>{saved=true;try{localStorage.setItem('rape-cfg-v1',JSON.stringify(cfg))}catch(e){}};
 let checks={};try{checks=JSON.parse(localStorage.getItem('rape-chk-v1')||'{}')}catch(e){}
 const saveChk=()=>{try{localStorage.setItem('rape-chk-v1',JSON.stringify(checks))}catch(e){}};
