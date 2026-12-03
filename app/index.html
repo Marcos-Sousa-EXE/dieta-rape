@@ -26,6 +26,14 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-s
 .wrap{max-width:720px;margin:0 auto}
 h1{font:800 clamp(30px,8vw,44px)/1.05 Chivo,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
 .sub{margin:0 0 18px;color:#c9d6cc;font-size:15px}
+.hgrid{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:22px;align-items:center}
+.tree{position:relative;width:100%;max-width:250px;aspect-ratio:1;margin:0 auto}
+.tree img,.tree canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.crown{opacity:.22;transition:opacity .6s}.crown.on{opacity:1}
+.glow{position:absolute;left:50%;top:78%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(246,197,74,.55),rgba(246,197,74,0) 70%);opacity:0;pointer-events:none}.glow.on{opacity:1}
+.tstage{margin:10px 0 0;font-size:14px;color:#dfe9e1}
+.pv{background:#d9a83b;color:#16211a;text-align:center;font:600 14px Inter,sans-serif;padding:8px 16px}
+@media(max-width:640px){.hgrid{grid-template-columns:minmax(0,1fr)}.tree{max-width:230px}}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .wk{grid-column:1/-1;font-size:13px;color:#b8c9bc;margin-top:6px}
 .cell{aspect-ratio:1;border:0;border-radius:10px;background:rgba(255,255,255,.1);color:var(--bandInk);font:700 15px/1 Chivo,sans-serif;display:grid;place-items:center;cursor:pointer}
@@ -108,7 +116,8 @@ label.it input:checked{animation:check .3s ease}
 <a href="../" style="display:inline-block;color:#c9d6cc;font-size:14px;font-weight:600;text-decoration:none;padding:6px 0;margin-bottom:6px">← Início</a>
 <h1>Dieta do Rapé</h1>
 <p class="sub" id="sub" hidden></p>
-<div class="grid intro" id="grid" aria-label="Dias da dieta"></div>
+<div class="hgrid"><div class="tree" aria-label="Árvore da Família Sagrada"><img src="base.png" alt=""><canvas id="cv" width="480" height="480"></canvas><img class="crown" id="crown" src="crown.png" alt=""><div class="glow" id="glow"></div></div>
+<div><div class="grid intro" id="grid" aria-label="Dias da dieta"></div><p class="tstage" id="tstage"></p></div></div>
 <p class="status" id="status"></p>
 </div></header>
 
@@ -276,7 +285,16 @@ if(!cfg.start)s.textContent=cfg.days+' dias. Escolha quando a sua dieta começa 
 else if(ti<0)s.textContent='Começa em '+DOWS[PLAN[0].dt.getDay()].toLowerCase()+', '+fmt(PLAN[0].dt)+'. Faltam '+(-ti)+(ti===-1?' dia.':' dias.');
 else if(ti<cfg.days)s.textContent='Hoje é o dia '+(ti+1)+' de '+cfg.days+'.';
 else s.textContent='Dieta concluída.'}
-function drawDay(){const p=PLAN[sel];
+let TL=null,TM=null;const cv=document.getElementById('cv'),tcx=cv.getContext('2d');
+function tload(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+function tpix(img){const c=document.createElement('canvas');c.width=480;c.height=480;const x=c.getContext('2d');x.drawImage(img,0,0,480,480);return x.getImageData(0,0,480,480)}
+function tree(){const n=sel+1,lv=Math.round(n/cfg.days*21);
+if(TL){const out=tcx.createImageData(480,480),a=TL.data,m=TM.data,b=out.data;for(let i=0;i<a.length;i+=4){const d=Math.round(m[i]/10);if(d&&d<=lv){b[i]=a[i];b[i+1]=a[i+1];b[i+2]=a[i+2];b[i+3]=a[i+3]}}tcx.putImageData(out,0,0)}
+const last=n===cfg.days;document.getElementById('crown').classList.toggle('on',last);
+const dw=sel%7;document.getElementById('glow').classList.toggle('on',dw===0||dw===3);
+document.getElementById('tstage').textContent=last?'Árvore completa: a semente e as três luas se acendem.':'Dia '+n+': a copa já tem '+Math.round(lv/21*100)+'% das folhas.'+((dw===0||dw===3)?' Dia de preparo: o fogo brilha na raiz.':'')}
+Promise.all([tload('leaves.png'),tload('daymap.png')]).then(r=>{TL=tpix(r[0]);TM=tpix(r[1]);tree()}).catch(()=>{});
+function drawDay(){tree();const p=PLAN[sel];
 document.getElementById('dTitle').textContent='Dia '+(sel+1)+' de '+cfg.days;
 document.getElementById('dWhen').textContent=cfg.start?DOWS[p.dt.getDay()]+', '+fmt(p.dt)+(sel===todayIdx()?' · hoje':''):'Escolha a data de início para ver os dias da semana.';
 document.getElementById('prep').innerHTML=p.prep?'<div class="prep">'+esc(p.prep)+'</div>':'';
