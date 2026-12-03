@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardápio Dieta do Rapé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and practical: a pocket guide passed between people of the same circle
+   IDEA a cardápio card on the fridge, filled in for each person, with boxes to tick off
+   PICTURE the grid of diet days, today lit; tapping a box opens that day's meals
+   COLOUR deep forest green band, white panels, tobacco brown support, leaf-lime accent
+   TYPE Chivo 800 display + Inter text
+   LAYOUT title and grid in the green band, then tabs: Dia, Compras, Preparos, Ajustes; one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1712);--ink:light-dark(#16211a,#e9efe9);--soft:light-dark(#5b6a5f,#a3b3a7);--band:light-dark(#1f3d2b,#16301f);--bandInk:#f2f6f1;--panel:light-dark(#f3f6f2,#17221b);--line:light-dark(#dfe6df,#2a382f);--brown:light-dark(#8a5a2b,#d6a26a);--acc:#c6e86b;--accInk:#16211a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:24px max(5vw,16px) 22px;background:var(--band);color:var(--bandInk)}
+.wrap{max-width:720px;margin:0 auto}
+h1{font:800 clamp(30px,8vw,44px)/1.05 Chivo,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.sub{margin:0 0 18px;color:#c9d6cc;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wk{grid-column:1/-1;font-size:13px;color:#b8c9bc;margin-top:6px}
+.cell{aspect-ratio:1;border:0;border-radius:10px;background:rgba(255,255,255,.1);color:var(--bandInk);font:700 15px/1 Chivo,sans-serif;display:grid;place-items:center;cursor:pointer}
+.cell small{display:block;font:500 11px Inter,sans-serif;opacity:.75;margin-top:2px}
+.cell.done{background:rgba(255,255,255,.28)}
+.cell.today{background:var(--acc);color:var(--accInk)}
+.cell.sel{outline:3px solid #fff;outline-offset:1px}
+.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.status{margin:14px 0 0;font-size:15px;color:#dfe9e1}
+.tabs{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;width:100%}
+.tab{flex:1;min-height:48px;border:0;background:none;color:var(--soft);font:600 15px Inter,sans-serif;border-bottom:3px solid transparent;cursor:pointer;padding:0 4px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--brown)}
+main{padding:20px max(5vw,16px) 40px}
+section{max-width:720px;margin:0 auto}
+[hidden]{display:none!important}
+h2{font:800 26px/1.1 Chivo,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+.when{color:var(--soft);margin:0 0 16px;font-size:15px}
+.meal{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:10px;align-items:baseline}
+.meal b{color:var(--brown);font-weight:600;font-size:14px}
+.meal span{font-size:17px}
+.prep{background:color-mix(in srgb,var(--acc) 35%,transparent);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.nav{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;padding:0 12px}
+.btn.main{background:var(--band);color:var(--bandInk);border-color:transparent}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible{outline:3px solid var(--brown);outline-offset:2px}
+.hello{border:2px dashed var(--brown);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.hello p{margin:0 0 10px}
+.grp{margin:0 0 18px}
+.grp h3{font:700 17px Chivo,sans-serif;margin:0 0 6px;color:var(--brown)}
+label.it{display:flex;gap:12px;align-items:center;min-height:44px;padding:4px 0;border-bottom:1px solid var(--line);font-size:16px}
+label.it input{width:22px;height:22px;accent-color:#2f6b45;flex:none}
+label.it input:checked+span{text-decoration:line-through;color:var(--soft)}
+.weeks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.rec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.rec h3{font:700 18px/1.2 Chivo,sans-serif;margin:0 0 2px}
+.rec .t{color:var(--brown);font-size:14px;font-weight:600;margin:0 0 8px}
+.rec ol,.rec ul{margin:0;padding-left:1.2em}
+.rec li{margin-bottom:4px}
+.tip{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 30%,transparent);font-size:15px}
+.salt{background:var(--band);color:var(--bandInk);border-radius:16px;padding:18px;margin-bottom:18px}
+.salt h3{font:800 21px/1.15 Chivo,sans-serif;margin:0 0 4px}
+.salt>p{margin:0 0 12px;color:#d3dfd6;font-size:15px}
+.trk{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;margin-top:8px}
+.trk b{display:block;font:700 16px Chivo,sans-serif;color:var(--acc);margin-bottom:2px}
+.trk p{margin:0;font-size:15px;color:#eef3ee}
+.warn{border-left:4px solid var(--brown);padding:10px 14px;background:var(--panel);border-radius:0 10px 10px 0;font-size:15px;margin-top:18px}
+.set{margin:0 0 22px}
+.set h3{font:700 18px Chivo,sans-serif;margin:0 0 2px}
+.set .when{margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
+.chip.on{background:var(--band);color:var(--bandInk);border-color:transparent}
+.chip.off{text-decoration:line-through;color:var(--soft);background:transparent;border-style:dashed}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.row label{display:grid;gap:4px;font-size:15px;font-weight:600}
+.row input{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.catl{font-size:14px;color:var(--brown);font-weight:600;margin:12px 0 6px}
+@media(prefers-reduced-motion:no-preference){
+.cell{transition:transform .15s ease,background .2s}
+.cell:active{transform:scale(.9)}
+.intro .cell{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*28ms)}
+.cell.today{animation:pulse 2.4s ease-in-out 1.2s 3}
+section:not([hidden]){animation:fade .3s ease both}
+.meal{animation:rise .4s ease both}
+.meal:nth-child(2){animation-delay:.06s}.meal:nth-child(3){animation-delay:.12s}.meal:nth-child(4){animation-delay:.18s}.meal:nth-child(5){animation-delay:.24s}
+.chip,.btn{transition:transform .12s,background .2s,color .2s}
+.chip:active,.btn:active{transform:scale(.96)}
+label.it input:checked{animation:check .3s ease}
+}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(198,232,107,.35)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes check{50%{transform:scale(1.35)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Dieta do Rapé</h1>
+<p class="sub" id="sub">Sem sal, sem açúcar e sem carne. Ovo liberado.</p>
+<div class="grid intro" id="grid" aria-label="Dias da dieta"></div>
+<p class="status" id="status"></p>
+</div></header>
+
+<nav class="tabs"><div class="in" role="tablist">
+<button class="tab" role="tab" id="t-dia" aria-selected="true">Dia</button>
+<button class="tab" role="tab" id="t-compras" aria-selected="false">Compras</button>
+<button class="tab" role="tab" id="t-preparos" aria-selected="false">Preparos</button>
+<button class="tab" role="tab" id="t-ajustes" aria-selected="false">Ajustes</button>
+</div></nav>
+
+<main>
+<section id="p-dia">
+<div class="hello" id="hello" hidden><p><b>Deixe o cardápio do seu jeito.</b> Em Ajustes você marca o que não come, os aparelhos que tem em casa e quanto tempo tem para cozinhar. O cardápio se refaz sozinho.</p><button class="btn main" id="goSet">Ajustar meu cardápio</button></div>
+<h2 id="dTitle"></h2>
+<p class="when" id="dWhen"></p>
+<div id="prep"></div>
+<div id="meals"></div>
+<div class="nav"><button class="btn" id="prev">← Dia anterior</button><button class="btn" id="next">Próximo dia →</button></div>
+<div class="rec" style="margin-top:16px" id="portion"></div>
+<div class="warn">Este cardápio é uma sugestão. As regras, o tempo e o fechamento da dieta são os que o seu guia passar.</div>
+</section>
+
+<section id="p-compras" hidden>
+<h2>Lista de compras</h2>
+<p class="when">Feita a partir do seu cardápio. Escolha a semana e marque o que já comprou.</p>
+<div class="weeks" id="weeks"></div>
+<div id="list"></div>
+<div class="warn">Confira os rótulos: nada de tempero pronto, caldo em cubo, molho pronto ou produto com sódio. Grãos e ovos saem mais baratos no atacarejo; legumes e frutas, na feira, no fim do horário.</div>
+</section>
+
+<section id="p-preparos" hidden>
+<h2>Como preparar</h2>
+<p class="when" id="prepIntro"></p>
+<div id="salt"></div>
+<div id="recs"></div>
+<div class="warn">Sem sal por vários dias: beba bastante água. Se sentir tontura forte, desmaio, cãibras fortes ou muita fraqueza, fale com quem te guia e procure um posto de saúde.</div>
+</section>
+
+<section id="p-ajustes" hidden>
+<h2>Ajustes</h2>
+<p class="when">Tudo muda na hora e fica guardado neste celular.</p>
+<div class="set"><h3>Datas</h3><div class="row">
+<label>Início<input type="date" id="start"></label>
+<label>Quantos dias<input type="number" id="days" min="3" max="42" inputmode="numeric" style="width:7em"></label>
+</div></div>
+<div class="set"><h3>O que você não come</h3><p class="when">Toque para riscar.</p><div id="foods"></div></div>
+<div class="set"><h3>Temperos que sua dieta libera</h3><p class="when">Todos in natura, sem sal.</p><div class="chips" id="temps"></div></div>
+<div class="set"><h3>O que você tem em casa</h3><p class="when">O fogão já conta.</p><div class="chips" id="eqs"></div></div>
+<div class="set"><h3>Tempo para cozinhar</h3><div class="chips" id="times"></div></div>
+<div class="set"><h3>Peso</h3><div class="chips" id="goals"></div></div>
+<div class="set"><h3>Bolso</h3><div class="chips" id="ecos"></div></div>
+<button class="btn" id="reset">Voltar ao padrão</button>
+</section>
+</main>
+
+<script>
+{
+const FOOD={
+carb:[['mandioca','Mandioca'],['batata','Batata'],['abobora','Abóbora'],['bdt','Banana-da-terra'],['batatadoce','Batata-doce'],['inhame','Inhame'],['mandioquinha','Mandioquinha',1],['arroz','Arroz']],
+leg:[['lentilha','Lentilha'],['ervilha','Ervilha seca partida'],['grao','Grão-de-bico',1],['feijao','Feijão']],
+veg:[['repolho','Repolho'],['cenoura','Cenoura'],['abobrinha','Abobrinha'],['chuchu','Chuchu'],['couve','Couve'],['beterraba','Beterraba'],['vagem','Vagem'],['berinjela','Berinjela',1],['tomate','Tomate',1],['pepino','Pepino'],['quiabo','Quiabo']],
+cafe:[['cuscuz','Cuscuz de milho'],['tapioca','Tapioca'],['mingau','Mingau de aveia']],
+fruta:[['banana','Banana'],['mamao','Mamão'],['laranja','Laranja'],['melancia','Melancia'],['abacaxi','Abacaxi',1],['maca','Maçã',1]]};
+const CATN={carb:'Raízes e acompanhamentos',leg:'Grãos',veg:'Legumes e verduras',cafe:'Café da manhã',fruta:'Frutas'};
+const CARB={mandioca:{cz:'mandioca cozida',pu:'purê de mandioca',dr:'mandioca',pp:15,pn:25},batata:{cz:'batata cozida',pu:'purê de batata',dr:'batata',pp:8,pn:20},abobora:{cz:'abóbora cozida',pu:'purê de abóbora',dr:'abóbora',pp:5,pn:15},bdt:{cz:'banana-da-terra cozida',dr:'banana-da-terra',pp:8,pn:15},batatadoce:{cz:'batata-doce cozida',pu:'purê de batata-doce',dr:'batata-doce',pp:10,pn:20},inhame:{cz:'inhame cozido',pu:'purê de inhame',pp:10,pn:20},mandioquinha:{cz:'mandioquinha cozida',pu:'purê de mandioquinha',dr:'mandioquinha',pp:5,pn:12},arroz:{cz:'arroz soltinho'}};
+const LEG={lentilha:['lentilha','sopa de lentilha',12,25],ervilha:['ervilha','sopa de ervilha',15,40],grao:['grão-de-bico refogado','sopa de grão-de-bico',30,90],feijao:['feijão','caldo de feijão',25,60]};
+const VEG={repolho:'salada de repolho',cenoura:'cenoura ralada',abobrinha:'abobrinha refogada',chuchu:'chuchu refogado',couve:'couve refogada',beterraba:'beterraba ralada',vagem:'vagem refogada',berinjela:'berinjela grelhada',tomate:'salada de tomate',pepino:'salada de pepino',quiabo:'quiabo refogado'};
+const OMV=['abobrinha','couve','cenoura','tomate','vagem','chuchu'];
+const TEMPS=[['alho','Alho'],['cebola','Cebola'],['cheiro','Cheiro-verde'],['limao','Limão'],['pimenta','Pimenta'],['gengibre','Gengibre'],['acafrao','Açafrão-da-terra']];
+const EQS=[['af','Air fryer'],['forno','Forno'],['mo','Micro-ondas'],['pp','Panela de pressão']];
+const DOWS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const AB=['D','S','T','Q','Q','S','S'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const join=a=>{a=a.filter(Boolean);return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' e '+a[a.length-1]};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+const fmt=d=>d.getDate()+'/'+(d.getMonth()+1);
+const now=new Date();const T0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+function nextMonday(){const d=new Date(T0);d.setDate(d.getDate()+((8-d.getDay())%7||7));return d}
+const DEF=()=>({start:iso(nextMonday()),days:21,no:[],temp:TEMPS.map(t=>t[0]),eq:['af','mo'],time:'pouco',goal:'normal',eco:0});
+let cfg,saved=false;
+try{const s=JSON.parse(localStorage.getItem('rape-cfg-v1')||'null');if(s){cfg=Object.assign(DEF(),s);saved=true}}catch(e){}
+if(!cfg)cfg=DEF();
+const save=()=>{saved=true;try{localStorage.setItem('rape-cfg-v1',JSON.stringify(cfg))}catch(e){}};
+let checks={};try{checks=JSON.parse(localStorage.getItem('rape-chk-v1')||'{}')}catch(e){}
+const saveChk=()=>{try{localStorage.setItem('rape-chk-v1',JSON.stringify(checks))}catch(e){}};
+const has=t=>cfg.temp.includes(t),eq=e=>cfg.eq.includes(e);
+function pool(cat){const ok=FOOD[cat].filter(f=>!cfg.no.includes(f[0]));if(!cfg.eco)return ok.map(f=>f[0]);const ch=ok.filter(f=>!f[2]);return (ch.length?ch:ok).map(f=>f[0])}
+function where(){return eq('af')?'na air fryer':eq('forno')?'no forno':'dourada na frigideira'}
+function carb(c,fm){if(!c)return 'legumes cozidos';const o=CARB[c];if(fm==='dr'&&o.dr)return o.dr+' '+where();if(fm==='pu'&&o.pu)return o.pu;return o.cz}
+let PLAN=[],USE={};
+function build(){
+const L=pool('leg'),C=pool('carb'),V=pool('veg'),CF=pool('cafe'),F=pool('fruta');
+const big=cfg.goal==='ganhar',n=big?3:2;
+const types=cfg.time==='mais'?['sopa','moqueca','omelete','hamb','mexido','escond']:['sopa','mexido','omelete'];
+const start=parse(cfg.start);USE={leg:new Set(),carb:new Set(),veg:new Set(),cafe:new Set(),fruta:new Set(),dr:0,cz:0,pu:0,j:new Set()};
+PLAN=[];
+for(let d=0;d<cfg.days;d++){
+const dt=new Date(start);dt.setDate(dt.getDate()+d);
+const dw=d%7,wk=Math.floor(d/7);
+const pot=L.length?L[(wk*2+(dw<3?0:1))%L.length]:null;
+const c1=C.length?C[d%C.length]:null,c2=C.length?C[(d+2)%C.length]:null,c3=C.length?C[(d+5)%C.length]:null;
+const v1=V.length?V[d%V.length]:null,v2=V.length?V[(d+4)%V.length]:null;
+const fr=F.length?F[d%F.length]:null;
+const fm=['dr','cz','pu'][d%3];
+const use=(k,v)=>{if(v)USE[k].add(v)};
+use('leg',pot);use('carb',c1);use('carb',c2);use('veg',v1);use('fruta',fr);
+USE[fm]++;
+let eggs=0;
+const cf=CF.length?CF[d%CF.length]:null;use('cafe',cf);
+const ovo=d%2?'ovos cozidos':'ovos mexidos';
+let cafe;
+if(cf==='cuscuz')cafe='Cuscuz com '+n+' '+ovo;
+else if(cf==='tapioca')cafe='Tapioca com '+n+' ovos mexidos';
+else if(cf==='mingau')cafe='Mingau de aveia e '+n+' ovos cozidos';
+else{cafe=cap(carb(c3,'dr'))+' com '+n+' '+ovo;use('carb',c3);USE.dr++}
+eggs+=n;
+if(fr)cafe+=' e '+FOOD.fruta.find(f=>f[0]===fr)[1].toLowerCase();
+const almoco=cap(join([pot?LEG[pot][0]:n+' ovos cozidos',carb(c1,fm),v1?VEG[v1]:null]));
+if(!pot)eggs+=n;
+let t=types[d%types.length];
+if(t==='hamb'&&!(pot==='lentilha'||pot==='grao'||pot==='feijao'))t='mexido';
+if(t==='escond'&&!(c2&&CARB[c2].pu&&pot))t='omelete';
+if(t==='sopa'&&!pot)t='mexido';
+USE.j.add(t);
+let jantar;const cb=carb(c2,'cz');
+if(t==='sopa'){jantar=cap(LEG[pot][1])+(big?' com 2 ovos cozidos':'')+' e '+cb;if(big)eggs+=2}
+else if(t==='mexido'){jantar=cap(n+' ovos mexidos'+(has('cebola')?' com cebola':'')+' e '+carb(c2,'dr'));eggs+=n;USE.dr++}
+else if(t==='omelete'){const ov=OMV.find(x=>V.includes(x)&&x!==v1)||OMV.find(x=>V.includes(x));jantar='Omelete'+(ov?' de '+FOOD.veg.find(f=>f[0]===ov)[1].toLowerCase():'')+' com '+cb;eggs+=n;if(ov)use('veg',ov)}
+else if(t==='moqueca'){jantar='Moqueca de ovos com '+cb;eggs+=n}
+else if(t==='hamb'){jantar='Hambúrguer de '+FOOD.leg.find(f=>f[0]===pot)[1].toLowerCase()+' com '+carb(c2,'dr')+(v2?' e '+VEG[v2]:'');eggs+=1;use('veg',v2);USE.dr++}
+else{jantar='Escondidinho de '+LEG[pot][0]+' coberto com '+CARB[c2].pu;USE.pu++}
+const lan=[];
+if(big){const ban=F.includes('banana');lan.push((ban?'2 bananas':'1 fruta')+' e 1 ovo cozido');if(ban)use('fruta','banana');lan.push(cap(carb(c3,'dr'))+' com 2 ovos cozidos');use('carb',c3);USE.dr++;eggs+=3}
+else lan.push(fr?'1 '+FOOD.fruta.find(f=>f[0]===F[(d+2)%F.length])[1].toLowerCase():'Ovo cozido');
+let prep='';
+if(pot&&dw===0)prep=cfg.time==='pouco'?'Dia de preparo: panela de '+LEG[pot][0]+', cozinhe as raízes da semana e deixe ovos cozidos prontos.':'Hoje: fazer a panela de '+LEG[pot][0]+'.';
+else if(pot&&dw===3)prep='Hoje: fazer a panela de '+LEG[pot][0]+' para os próximos dias.';
+PLAN.push({dt,cafe,almoco,jantar,lan,prep,eggs,pot,cf,items:[pot,c1,c2,v1,fr].filter(Boolean)})}}
+const todayIdx=()=>Math.round((T0-parse(cfg.start))/864e5);
+let sel=0;
+function clampSel(){const t=todayIdx();sel=t>=0&&t<cfg.days?t:(t<0?0:cfg.days-1)}
+const grid=document.getElementById('grid');
+function drawGrid(){const ti=todayIdx();let h='';
+for(let i=0;i<cfg.days;i++){if(i%7===0)h+='<div class="wk">Semana '+(i/7+1)+'</div>';const d=PLAN[i].dt;const cls=['cell'];if(i<ti)cls.push('done');if(i===ti)cls.push('today');if(i===sel)cls.push('sel');
+h+='<button class="'+cls.join(' ')+'" style="--i:'+i+'" data-i="'+i+'" aria-label="Dia '+(i+1)+', '+DOWS[d.getDay()]+' '+fmt(d)+'">'+(i+1)+'<small>'+AB[d.getDay()]+'</small></button>'}
+grid.innerHTML=h;
+const s=document.getElementById('status');
+document.getElementById('sub').textContent='Sem sal, sem açúcar e sem carne. Ovo liberado. De '+fmt(PLAN[0].dt)+' a '+fmt(PLAN[cfg.days-1].dt)+'.';
+if(ti<0)s.textContent='Começa em '+DOWS[PLAN[0].dt.getDay()].toLowerCase()+', '+fmt(PLAN[0].dt)+'. Faltam '+(-ti)+(ti===-1?' dia.':' dias.');
+else if(ti<cfg.days)s.textContent='Hoje é o dia '+(ti+1)+' de '+cfg.days+'.';
+else s.textContent='Dieta concluída.'}
+function drawDay(){const p=PLAN[sel];
+document.getElementById('dTitle').textContent='Dia '+(sel+1)+' de '+cfg.days;
+document.getElementById('dWhen').textContent=DOWS[p.dt.getDay()]+', '+fmt(p.dt)+(sel===todayIdx()?' · hoje':'');
+document.getElementById('prep').innerHTML=p.prep?'<div class="prep">'+esc(p.prep)+'</div>':'';
+const rows=[['Café',p.cafe]];if(cfg.goal==='ganhar')rows.push(['Lanche',p.lan[0]]);rows.push(['Almoço',p.almoco]);rows.push(['Lanche',cfg.goal==='ganhar'?p.lan[1]:p.lan[0]]);rows.push(['Jantar',p.jantar]);
+document.getElementById('meals').innerHTML=rows.map(r=>'<div class="meal"><b>'+r[0]+'</b><span>'+esc(r[1])+'</span></div>').join('');
+document.getElementById('prev').disabled=sel===0;document.getElementById('next').disabled=sel===cfg.days-1;
+document.getElementById('hello').hidden=saved;
+const oil=cfg.eco?'óleo':'azeite';
+document.getElementById('portion').innerHTML=cfg.goal==='ganhar'?'<h3>Porções para não perder peso</h3><p class="t">5 refeições por dia, sem pular nenhuma</p><ul><li>Coma até ficar satisfeito. Na dúvida, repita o prato.</li><li>Almoço: 2 conchas cheias de grãos e metade do prato de raízes.</li><li>1 colher de sopa de '+oil+' por cima do almoço e do jantar.</li><li>Pese-se uma vez por semana. Se perder mais de 2 kg, fale com quem te guia.</li></ul>':'<h3>Porções</h3><p class="t">3 refeições e 1 lanche</p><ul><li>Coma até ficar satisfeito: a dieta não é para passar fome.</li><li>Meio prato de raízes, 1 a 2 conchas de grãos e salada à vontade.</li><li>Um fio de '+oil+' no prato ajuda a sustentar.</li></ul>'}
+let wkSel=0;
+function drawList(){
+const weeks=Math.ceil(cfg.days/7);if(wkSel>=weeks)wkSel=0;
+document.getElementById('weeks').innerHTML=Array.from({length:weeks},(_,w)=>'<button class="chip'+(w===wkSel?' on':'')+'" data-w="'+w+'">Semana '+(w+1)+'</button>').join('');
+const days=PLAN.slice(wkSel*7,wkSel*7+7);const S={leg:new Set(),carb:new Set(),veg:new Set(),fruta:new Set(),cafe:new Set()};let eggs=0;
+const nm=(cat,id)=>FOOD[cat].find(f=>f[0]===id);
+days.forEach(p=>{eggs+=p.eggs;if(p.cf)S.cafe.add(p.cf);p.items.forEach(id=>{for(const k in S)if(nm(k,id))S[k].add(id)});const txt=(p.cafe+' '+p.jantar+' '+p.lan.join(' ')+' '+p.almoco).toLowerCase();FOOD.carb.forEach(f=>{if(!cfg.no.includes(f[0])&&txt.includes(CARB[f[0]].cz.split(' ')[0]))S.carb.add(f[0])});FOOD.veg.forEach(f=>{if(!cfg.no.includes(f[0])&&txt.includes(f[1].toLowerCase()))S.veg.add(f[0])});if(txt.includes('banana'))S.fruta.add('banana')});
+const cafeN={cuscuz:'Flocão de milho',tapioca:'Goma de tapioca',mingau:'Aveia'};
+const groups=[['Ovos',[Math.ceil(eggs/30)+(Math.ceil(eggs/30)>1?' cartelas':' cartela')+' de 30 ovos (uns '+eggs+' na semana)']],
+['Grãos',[...S.leg].map(i=>'500 g de '+nm('leg',i)[1].toLowerCase())],
+['Café da manhã',[...S.cafe].map(i=>cafeN[i])],
+['Raízes e acompanhamentos',[...S.carb].map(i=>nm('carb',i)[1])],
+['Legumes e verduras',[...S.veg].map(i=>nm('veg',i)[1])],
+['Frutas',[...S.fruta].map(i=>nm('fruta',i)[1])],
+['Temperos e óleo',TEMPS.filter(t=>has(t[0])).map(t=>t[1]).concat([cfg.eco?'Óleo':'Azeite ou óleo'])]].filter(g=>g[1].length);
+document.getElementById('list').innerHTML=groups.map((g,gi)=>'<div class="grp"><h3>'+g[0]+'</h3>'+g[1].map(it=>{const id='w'+wkSel+':'+it;return '<label class="it"><input type="checkbox" data-k="'+esc(id)+'"'+(checks[id]?' checked':'')+'><span>'+esc(it)+'</span></label>'}).join('')+'</div>').join('')}
+function drawRecs(){
+const pp=eq('pp'),af=eq('af'),fo=eq('forno'),mo=eq('mo');
+const ref=join([has('cebola')?'1 cebola':'',has('alho')?'3 dentes de alho':''].filter(Boolean));
+const tmp=join(TEMPS.filter(t=>['pimenta','acafrao','gengibre'].includes(t[0])&&has(t[0])).map(t=>t[1].toLowerCase()));
+document.getElementById('prepIntro').textContent=cfg.time==='pouco'?'Pouco tempo: cozinhe em quantidade no primeiro dia de cada semana e no quarto dia. No resto, é só esquentar e montar o prato.':'Com mais tempo: dá para variar os pratos do jantar. As panelas de grãos continuam rendendo 3 a 4 dias.';
+const R=[];
+if(USE.leg.size){const st=[];if(ref)st.push('Refogue '+ref+' picados num fio de óleo'+(pp?' (na panela de pressão, se for elétrica use a função refogar).':'.'));
+st.push('Junte 2 xícaras do grão'+(tmp?', '+tmp:'')+(USE.veg.has('cenoura')?', 1 cenoura em cubos':'')+' e '+(pp?'4':'6')+' xícaras de água.');
+[...USE.leg].forEach(l=>{const L=LEG[l],nmL=FOOD.leg.find(f=>f[0]===l)[1];const molho=(l==='grao'||l==='feijao')?' Deixe de molho na véspera, 8 horas.':'';st.push(nmL+': '+(pp?L[2]+' min de pressão. Espere a pressão sair sozinha.':'uns '+L[3]+' min em panela comum, até ficar macio.')+molho)});
+st.push('No fim'+(has('cheiro')?', cheiro-verde':'')+(has('limao')?' e limão':'')+'. Para sopa, esquente uma porção com mais água.');
+R.push(['Panela de grãos','Rende 3 a 4 dias',st,!pp&&(USE.leg.has('grao')||USE.leg.has('feijao'))?'Sem panela de pressão, grão-de-bico e feijão demoram muito. Se puder, prefira lentilha e ervilha.':''])}
+const cz=[...USE.carb].filter(c=>c!=='arroz');
+if(cz.length){R.push(['Raízes cozidas e purê',pp?'5 a 15 min na pressão':'12 a 25 min na panela',cz.map(c=>FOOD.carb.find(f=>f[0]===c)[1]+': água até cobrir, '+(pp?CARB[c].pp+' min de pressão.':'uns '+CARB[c].pn+' min, até ficar macia.')).concat(['Purê: amasse ainda quente com 1 colher de '+(cfg.eco?'óleo':'azeite')+' e um pouco da água do cozimento.','Guarde cozido na geladeira para usar na semana.']),''])}
+if(USE.carb.has('arroz'))R.push(['Arroz soltinho','20 min',['Refogue '+(has('alho')?'alho ':'')+'num fio de óleo, junte 1 xícara de arroz e 2 de água quente.','Tampe e deixe em fogo baixo uns 15 min, até secar.'],'Sem sal o arroz fica sem graça: use alho dourado e cheiro-verde por cima.']);
+if(USE.dr)R.push(['Raízes douradas',af?'20 a 25 min na air fryer':fo?'35 a 40 min no forno':'10 min na frigideira',af?['Corte em cubos, regue com um fio de óleo e tempere.','200 °C por 20 a 25 min, chacoalhando o cesto na metade.','Se já estiver cozida, 10 min bastam.']:fo?['Corte em cubos, regue com óleo e tempere.','Forno a 220 °C por 35 a 40 min, virando na metade.']:['Use a raiz já cozida, em pedaços.','Doure numa frigideira com um fio de óleo, 8 a 10 min, virando.'],'Quanto mais dourado, mais sabor.']);
+const cafeSt=[];
+if(USE.cafe.has('cuscuz'))cafeSt.push(mo?'Cuscuz: flocão e água na mesma quantidade, espere 5 min, tampe e leve 2 a 3 min ao micro-ondas.':'Cuscuz: hidrate o flocão com a mesma quantidade de água por 5 min e cozinhe no vapor (cuscuzeira ou escorredor sobre panela com água) por 10 min.');
+if(USE.cafe.has('tapioca'))cafeSt.push('Tapioca: 3 colheres de goma na frigideira quente, sem óleo, 1 min de cada lado. Recheie com o ovo.');
+if(USE.cafe.has('mingau'))cafeSt.push(mo?'Mingau: 3 colheres de aveia e 1 copo de água, 2 min no micro-ondas, mexendo na metade. Fruta amassada adoça sem açúcar.':'Mingau: 3 colheres de aveia e 1 copo de água na panela, mexendo uns 5 min. Fruta amassada adoça sem açúcar.');
+if(cafeSt.length)R.push(['Café da manhã','5 a 10 min',cafeSt,'']);
+R.push(['Ovos','3 a 10 min',['Cozido: 10 min na água fervendo'+(pp?', ou 5 min na panela de pressão com 1 xícara de água':'')+'. Depois, água fria. Faça vários de uma vez.','Mexido: 3 min na frigideira'+(has('cebola')?' com cebola':'')+'.','Omelete: bata os ovos com o legume picado e cozinhe na frigideira tampada, fogo baixo, 5 min'+(af?' (ou em forminha na air fryer, 160 °C por 10 a 12 min)':'')+'.'].concat(mo?['Na caneca: bata 2 ovos e deixe 1 min no micro-ondas.']:[]),'']);
+if(USE.j.has('moqueca'))R.push(['Moqueca de ovos','20 min',[(ref?'Refogue '+ref+' em rodelas':'Aqueça um fio de óleo')+' numa panela larga.','Junte meio copo de '+(cfg.eco?'água':'leite de coco')+(tmp?' e '+tmp:'')+'.','Quebre os ovos por cima, tampe e deixe 8 min em fogo baixo.'+(has('cheiro')?' Finalize com cheiro-verde.':'')],'']);
+if(USE.j.has('hamb'))R.push(['Hambúrguer de grão','25 min',['Escorra 2 xícaras do grão já cozido e amasse com um garfo.','Misture 1 ovo e 4 colheres de flocão ou aveia, até dar liga. Modele.',af?'Air fryer a 180 °C por 15 min, virando na metade.':fo?'Forno a 200 °C por 25 min, virando na metade.':'Frigideira com um fio de óleo, 4 min de cada lado.'],'']);
+if(USE.j.has('escond'))R.push(['Escondidinho','15 min',['Coloque o grão já pronto no fundo de um prato fundo ou travessa.','Cubra com o purê.',af||fo?'Leve '+(af?'à air fryer a 200 °C por 8 min':'ao forno a 220 °C por 15 min')+' para dourar.':'Esquente e sirva.'],'']);
+document.getElementById('recs').innerHTML=R.map(r=>'<div class="rec"><h3>'+esc(r[0])+'</h3><p class="t">'+esc(r[1])+'</p><ol>'+r[2].map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+(r[3]?'<p class="tip">'+esc(r[3])+'</p>':'')+'</div>').join('');
+const K=[];
+if(has('cheiro'))K.push(['“Sal” de ervas',(mo?'Pique cheiro-verde, espalhe entre folhas de papel-toalha e seque no micro-ondas em rodadas de 30 s até esfarelar.':'Pique cheiro-verde e deixe secar num prato em lugar arejado por 2 a 3 dias, até esfarelar.')+(has('pimenta')||has('acafrao')?' Misture com '+join([has('acafrao')?'açafrão':'',has('pimenta')?'pimenta-do-reino':''].filter(Boolean))+'.':'')+' Guarde num pote e polvilhe no prato pronto.']);
+if(has('limao'))K.push(['Limão no final','Espremido na hora, já no prato. O azedinho dá sensação de comida temperada.']);
+if(has('alho'))K.push(['Alho dourado crocante','Alho em lâminas com um fio de óleo '+(af?'na air fryer, 160 °C por 5 a 6 min':'na frigideira em fogo baixo, até dourar')+', olhando para não queimar. Guarde num pote e jogue por cima de tudo.']);
+if(has('cebola'))K.push(['Cebola caramelizada','Fogo baixo, um fio de óleo, mexendo de vez em quando por 15 a 20 min, até ficar bem marrom. Faça bastante de uma vez.']);
+if(has('pimenta')||has('gengibre'))K.push(['Acordar o prato',join([has('pimenta')?'Pimenta':'',has('gengibre')?'gengibre ralado':''].filter(Boolean))+' dão força a sopas e ovos.']);
+K.push(['Dourar bem','Raiz e legume bem tostados têm muito mais sabor que cozidos.']);
+document.getElementById('salt').innerHTML='<div class="salt"><h3>Truques para não sentir falta do sal</h3><p>Nenhum leva sal, mas todos dão aquele sabor mais forte.</p>'+K.map(k=>'<div class="trk"><b>'+esc(k[0])+'</b><p>'+esc(k[1])+'</p></div>').join('')+'</div>'}
+function chips(el,items,isOn,cls,onTap){const box=document.getElementById(el);box.innerHTML=items.map(i=>{const on=isOn(i[0]);return '<button class="chip '+(on?cls:'')+'" aria-pressed="'+on+'" data-v="'+i[0]+'">'+esc(i[1])+'</button>'}).join('');box.onclick=e=>{const b=e.target.closest('.chip');if(b){onTap(b.dataset.v);update()}}}
+function drawSet(){
+document.getElementById('start').value=cfg.start;document.getElementById('days').value=cfg.days;
+const fb=document.getElementById('foods');
+fb.innerHTML=Object.keys(FOOD).map(k=>'<p class="catl">'+CATN[k]+'</p><div class="chips">'+FOOD[k].map(f=>{const off=cfg.no.includes(f[0]);return '<button class="chip'+(off?' off':'')+'" aria-pressed="'+off+'" data-v="'+f[0]+'">'+esc(f[1])+'</button>'}).join('')+'</div>').join('');
+fb.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;cfg.no=cfg.no.includes(v)?cfg.no.filter(x=>x!==v):cfg.no.concat(v);update()};
+chips('temps',TEMPS,v=>has(v),'on',v=>{cfg.temp=has(v)?cfg.temp.filter(x=>x!==v):cfg.temp.concat(v)});
+chips('eqs',EQS,v=>eq(v),'on',v=>{cfg.eq=eq(v)?cfg.eq.filter(x=>x!==v):cfg.eq.concat(v)});
+chips('times',[['pouco','Pouco tempo, prefiro cozinhar em lote'],['mais','Tenho tempo para variar']],v=>cfg.time===v,'on',v=>{cfg.time=v});
+chips('goals',[['normal','Peso normal'],['ganhar','Sou magro ou não posso perder peso']],v=>cfg.goal===v,'on',v=>{cfg.goal=v});
+chips('ecos',[['0','Cardápio normal'],['1','Modo econômico']],v=>String(cfg.eco)===v,'on',v=>{cfg.eco=+v})}
+function render(){build();if(sel>=cfg.days)sel=cfg.days-1;drawGrid();drawDay();drawList();drawRecs()}
+function update(){save();render();drawSet()}
+document.getElementById('start').addEventListener('change',e=>{if(e.target.value){cfg.start=e.target.value;clampSel();update()}});
+document.getElementById('days').addEventListener('change',e=>{let v=Math.round(+e.target.value);if(!(v>=3))v=3;if(v>42)v=42;cfg.days=v;update()});
+document.getElementById('reset').addEventListener('click',()=>{cfg=DEF();clampSel();update()});
+grid.addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;sel=+b.dataset.i;drawGrid();drawDay();show('dia')});
+document.getElementById('prev').addEventListener('click',()=>{if(sel>0){sel--;drawGrid();drawDay()}});
+document.getElementById('next').addEventListener('click',()=>{if(sel<cfg.days-1){sel++;drawGrid();drawDay()}});
+document.getElementById('weeks').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){wkSel=+b.dataset.w;drawList()}});
+document.getElementById('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){checks[k]=e.target.checked;saveChk()}});
+const tabs=['dia','compras','preparos','ajustes'];
+function show(n){tabs.forEach(t=>{document.getElementById('t-'+t).setAttribute('aria-selected',t===n);document.getElementById('p-'+t).hidden=t!==n})}
+tabs.forEach(t=>document.getElementById('t-'+t).addEventListener('click',()=>show(t)));
+document.getElementById('goSet').addEventListener('click',()=>{show('ajustes');window.scrollTo(0,0)});
+clampSel();render();drawSet();
+setTimeout(()=>grid.classList.remove('intro'),1800);
+}
+</script>
+</body>
+</html>
