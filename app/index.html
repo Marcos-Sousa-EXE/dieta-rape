@@ -185,7 +185,7 @@ const parse=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],p[
 const fmt=d=>d.getDate()+'/'+(d.getMonth()+1);
 const now=new Date();const T0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 function nextMonday(){const d=new Date(T0);d.setDate(d.getDate()+((8-d.getDay())%7||7));return d}
-const DEF=()=>({start:'',days:21,no:[],temp:TEMPS.map(t=>t[0]),eq:['af','mo'],time:'pouco',goal:'normal',eco:0});
+const DEF=()=>({start:'',days:21,no:[],temp:TEMPS.map(t=>t[0]),eq:[],time:'pouco',goal:'normal',eco:0});
 let cfg,saved=false;
 try{const s=JSON.parse(localStorage.getItem('rape-cfg-v1')||'null');if(s){cfg=Object.assign(DEF(),s);saved=true}}catch(e){}
 if(!cfg)cfg=DEF();
