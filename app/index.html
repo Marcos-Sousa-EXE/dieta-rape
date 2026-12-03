@@ -117,7 +117,7 @@ label.it input:checked{animation:check .3s ease}
 
 <main>
 <section id="p-dia">
-<div class="hello" id="hello" hidden><p><b>Deixe o cardápio do seu jeito.</b> Em Ajustes você marca o que não come, os aparelhos que tem em casa e quanto tempo tem para cozinhar. O cardápio se refaz sozinho.</p><button class="btn main" id="goSet">Ajustar meu cardápio</button></div>
+<div class="hello" id="hello" hidden><p><b>Deixe o cardápio do seu jeito.</b> Em Ajustes você marca o que não come, os aparelhos que tem em casa e quanto tempo tem para cozinhar. O cardápio se refaz sozinho.</p><div class="row" style="margin-bottom:12px"><label>Quando você começa?<input type="date" id="start2"></label></div><button class="btn main" id="goSet">Ajustar o resto do cardápio</button></div>
 <h2 id="dTitle"></h2>
 <p class="when" id="dWhen"></p>
 <div id="prep"></div>
@@ -185,7 +185,7 @@ const parse=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],p[
 const fmt=d=>d.getDate()+'/'+(d.getMonth()+1);
 const now=new Date();const T0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 function nextMonday(){const d=new Date(T0);d.setDate(d.getDate()+((8-d.getDay())%7||7));return d}
-const DEF=()=>({start:iso(nextMonday()),days:21,no:[],temp:TEMPS.map(t=>t[0]),eq:['af','mo'],time:'pouco',goal:'normal',eco:0});
+const DEF=()=>({start:'',days:21,no:[],temp:TEMPS.map(t=>t[0]),eq:['af','mo'],time:'pouco',goal:'normal',eco:0});
 let cfg,saved=false;
 try{const s=JSON.parse(localStorage.getItem('rape-cfg-v1')||'null');if(s){cfg=Object.assign(DEF(),s);saved=true}}catch(e){}
 if(!cfg)cfg=DEF();
@@ -201,7 +201,7 @@ function build(){
 const L=pool('leg'),C=pool('carb'),V=pool('veg'),CF=pool('cafe'),F=pool('fruta');
 const big=cfg.goal==='ganhar',n=big?3:2;
 const types=cfg.time==='mais'?['sopa','moqueca','omelete','hamb','mexido','escond']:['sopa','mexido','omelete'];
-const start=parse(cfg.start);USE={leg:new Set(),carb:new Set(),veg:new Set(),cafe:new Set(),fruta:new Set(),dr:0,cz:0,pu:0,j:new Set()};
+const start=cfg.start?parse(cfg.start):T0;USE={leg:new Set(),carb:new Set(),veg:new Set(),cafe:new Set(),fruta:new Set(),dr:0,cz:0,pu:0,j:new Set()};
 PLAN=[];
 for(let d=0;d<cfg.days;d++){
 const dt=new Date(start);dt.setDate(dt.getDate()+d);
@@ -245,27 +245,28 @@ let prep='';
 if(pot&&dw===0)prep=cfg.time==='pouco'?'Dia de preparo: panela de '+LEG[pot][0]+', cozinhe as raízes da semana e deixe ovos cozidos prontos.':'Hoje: fazer a panela de '+LEG[pot][0]+'.';
 else if(pot&&dw===3)prep='Hoje: fazer a panela de '+LEG[pot][0]+' para os próximos dias.';
 PLAN.push({dt,cafe,almoco,jantar,lan,prep,eggs,pot,cf,items:[pot,c1,c2,v1,fr].filter(Boolean)})}}
-const todayIdx=()=>Math.round((T0-parse(cfg.start))/864e5);
+const todayIdx=()=>cfg.start?Math.round((T0-parse(cfg.start))/864e5):-9999;
 let sel=0;
 function clampSel(){const t=todayIdx();sel=t>=0&&t<cfg.days?t:(t<0?0:cfg.days-1)}
 const grid=document.getElementById('grid');
 function drawGrid(){const ti=todayIdx();let h='';
 for(let i=0;i<cfg.days;i++){if(i%7===0)h+='<div class="wk">Semana '+(i/7+1)+'</div>';const d=PLAN[i].dt;const cls=['cell'];if(i<ti)cls.push('done');if(i===ti)cls.push('today');if(i===sel)cls.push('sel');
-h+='<button class="'+cls.join(' ')+'" style="--i:'+i+'" data-i="'+i+'" aria-label="Dia '+(i+1)+', '+DOWS[d.getDay()]+' '+fmt(d)+'">'+(i+1)+'<small>'+AB[d.getDay()]+'</small></button>'}
+h+='<button class="'+cls.join(' ')+'" style="--i:'+i+'" data-i="'+i+'" aria-label="Dia '+(i+1)+(cfg.start?', '+DOWS[d.getDay()]+' '+fmt(d):'')+'">'+(i+1)+'<small>'+(cfg.start?AB[d.getDay()]:'&nbsp;')+'</small></button>'}
 grid.innerHTML=h;
 const s=document.getElementById('status');
-document.getElementById('sub').textContent='Sem sal, sem açúcar e sem carne. Ovo liberado. De '+fmt(PLAN[0].dt)+' a '+fmt(PLAN[cfg.days-1].dt)+'.';
-if(ti<0)s.textContent='Começa em '+DOWS[PLAN[0].dt.getDay()].toLowerCase()+', '+fmt(PLAN[0].dt)+'. Faltam '+(-ti)+(ti===-1?' dia.':' dias.');
+document.getElementById('sub').textContent='Sem sal, sem açúcar e sem carne. Ovo liberado.'+(cfg.start?' De '+fmt(PLAN[0].dt)+' a '+fmt(PLAN[cfg.days-1].dt)+'.':'');
+if(!cfg.start)s.textContent=cfg.days+' dias. Escolha quando a sua dieta começa para ver as datas.';
+else if(ti<0)s.textContent='Começa em '+DOWS[PLAN[0].dt.getDay()].toLowerCase()+', '+fmt(PLAN[0].dt)+'. Faltam '+(-ti)+(ti===-1?' dia.':' dias.');
 else if(ti<cfg.days)s.textContent='Hoje é o dia '+(ti+1)+' de '+cfg.days+'.';
 else s.textContent='Dieta concluída.'}
 function drawDay(){const p=PLAN[sel];
 document.getElementById('dTitle').textContent='Dia '+(sel+1)+' de '+cfg.days;
-document.getElementById('dWhen').textContent=DOWS[p.dt.getDay()]+', '+fmt(p.dt)+(sel===todayIdx()?' · hoje':'');
+document.getElementById('dWhen').textContent=cfg.start?DOWS[p.dt.getDay()]+', '+fmt(p.dt)+(sel===todayIdx()?' · hoje':''):'Escolha a data de início para ver os dias da semana.';
 document.getElementById('prep').innerHTML=p.prep?'<div class="prep">'+esc(p.prep)+'</div>':'';
 const rows=[['Café',p.cafe]];if(cfg.goal==='ganhar')rows.push(['Lanche',p.lan[0]]);rows.push(['Almoço',p.almoco]);rows.push(['Lanche',cfg.goal==='ganhar'?p.lan[1]:p.lan[0]]);rows.push(['Jantar',p.jantar]);
 document.getElementById('meals').innerHTML=rows.map(r=>'<div class="meal"><b>'+r[0]+'</b><span>'+esc(r[1])+'</span></div>').join('');
 document.getElementById('prev').disabled=sel===0;document.getElementById('next').disabled=sel===cfg.days-1;
-document.getElementById('hello').hidden=saved;
+document.getElementById('hello').hidden=saved&&!!cfg.start;document.getElementById('start2').value=cfg.start;
 const oil=cfg.eco?'óleo':'azeite';
 document.getElementById('portion').innerHTML=cfg.goal==='ganhar'?'<h3>Porções para não perder peso</h3><p class="t">5 refeições por dia, sem pular nenhuma</p><ul><li>Coma até ficar satisfeito. Na dúvida, repita o prato.</li><li>Almoço: 2 conchas cheias de grãos e metade do prato de raízes.</li><li>1 colher de sopa de '+oil+' por cima do almoço e do jantar.</li><li>Pese-se uma vez por semana. Se perder mais de 2 kg, fale com quem te guia.</li></ul>':'<h3>Porções</h3><p class="t">3 refeições e 1 lanche</p><ul><li>Coma até ficar satisfeito: a dieta não é para passar fome.</li><li>Meio prato de raízes, 1 a 2 conchas de grãos e salada à vontade.</li><li>Um fio de '+oil+' no prato ajuda a sustentar.</li></ul>'}
 let wkSel=0;
@@ -330,6 +331,7 @@ chips('goals',[['normal','Peso normal'],['ganhar','Sou magro ou não posso perde
 chips('ecos',[['0','Cardápio normal'],['1','Modo econômico']],v=>String(cfg.eco)===v,'on',v=>{cfg.eco=+v})}
 function render(){build();if(sel>=cfg.days)sel=cfg.days-1;drawGrid();drawDay();drawList();drawRecs()}
 function update(){save();render();drawSet()}
+document.getElementById('start2').addEventListener('change',e=>{if(e.target.value){cfg.start=e.target.value;clampSel();update()}});
 document.getElementById('start').addEventListener('change',e=>{if(e.target.value){cfg.start=e.target.value;clampSel();update()}});
 document.getElementById('days').addEventListener('change',e=>{let v=Math.round(+e.target.value);if(!(v>=3))v=3;if(v>42)v=42;cfg.days=v;update()});
 document.getElementById('reset').addEventListener('click',()=>{cfg=DEF();clampSel();update()});
