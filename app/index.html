@@ -170,14 +170,14 @@ const FOOD={
 carb:[['mandioca','Mandioca'],['batata','Batata'],['abobora','Abóbora'],['bdt','Banana-da-terra'],['batatadoce','Batata-doce'],['inhame','Inhame'],['mandioquinha','Mandioquinha',1],['arroz','Arroz']],
 leg:[['lentilha','Lentilha'],['ervilha','Ervilha seca partida'],['grao','Grão-de-bico',1],['feijao','Feijão']],
 veg:[['repolho','Repolho'],['cenoura','Cenoura'],['abobrinha','Abobrinha'],['chuchu','Chuchu'],['couve','Couve'],['beterraba','Beterraba'],['vagem','Vagem'],['berinjela','Berinjela',1],['tomate','Tomate',1],['pepino','Pepino'],['quiabo','Quiabo']],
-cafe:[['cuscuz','Cuscuz de milho'],['tapioca','Tapioca'],['mingau','Mingau de aveia']],
+cafe:[['cuscuz','Cuscuz de milho'],['tapioca','Tapioca'],['mingau','Mingau de aveia'],['viradinho','Viradinho de banana com farinha']],
 fruta:[['banana','Banana'],['mamao','Mamão'],['laranja','Laranja'],['melancia','Melancia'],['abacaxi','Abacaxi',1],['maca','Maçã',1]]};
 const CATN={carb:'Raízes e acompanhamentos',leg:'Grãos',veg:'Legumes e verduras',cafe:'Café da manhã',fruta:'Frutas'};
 const CARB={mandioca:{cz:'mandioca cozida',pu:'purê de mandioca',dr:'mandioca',pp:15,pn:25},batata:{cz:'batata cozida',pu:'purê de batata',dr:'batata',pp:8,pn:20},abobora:{cz:'abóbora cozida',pu:'purê de abóbora',dr:'abóbora',pp:5,pn:15},bdt:{cz:'banana-da-terra cozida',dr:'banana-da-terra',pp:8,pn:15},batatadoce:{cz:'batata-doce cozida',pu:'purê de batata-doce',dr:'batata-doce',pp:10,pn:20},inhame:{cz:'inhame cozido',pu:'purê de inhame',pp:10,pn:20},mandioquinha:{cz:'mandioquinha cozida',pu:'purê de mandioquinha',dr:'mandioquinha',pp:5,pn:12},arroz:{cz:'arroz soltinho'}};
 const LEG={lentilha:['lentilha','sopa de lentilha',12,25],ervilha:['ervilha','sopa de ervilha',15,40],grao:['grão-de-bico refogado','sopa de grão-de-bico',30,90],feijao:['feijão','caldo de feijão',25,60]};
 const VEG={repolho:'salada de repolho',cenoura:'cenoura ralada',abobrinha:'abobrinha refogada',chuchu:'chuchu refogado',couve:'couve refogada',beterraba:'beterraba ralada',vagem:'vagem refogada',berinjela:'berinjela grelhada',tomate:'salada de tomate',pepino:'salada de pepino',quiabo:'quiabo refogado'};
 const OMV=['abobrinha','couve','cenoura','tomate','vagem','chuchu'];
-const TEMPS=[['alho','Alho'],['cebola','Cebola'],['cheiro','Cheiro-verde'],['limao','Limão'],['pimenta','Pimenta'],['gengibre','Gengibre'],['acafrao','Açafrão-da-terra']];
+const TEMPS=[['alho','Alho'],['cebola','Cebola'],['cheiro','Cheiro-verde'],['limao','Limão'],['pimenta','Pimenta'],['gengibre','Gengibre'],['acafrao','Açafrão-da-terra'],['pdc','Pimenta-de-cheiro'],['canela','Canela']];
 const EQS=[['af','Air fryer'],['forno','Forno'],['mo','Micro-ondas'],['pp','Panela de pressão']];
 const DOWS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const AB=['D','S','T','Q','Q','S','S'];
@@ -224,10 +224,11 @@ const ovo=d%2?'ovos cozidos':'ovos mexidos';
 let cafe;
 if(cf==='cuscuz')cafe='Cuscuz com '+n+' '+ovo;
 else if(cf==='tapioca')cafe='Tapioca com '+n+' ovos mexidos';
-else if(cf==='mingau')cafe='Mingau de aveia e '+n+' ovos cozidos';
+else if(cf==='mingau')cafe='Mingau de aveia'+(has('canela')?' com canela':'')+' e '+n+' ovos cozidos';
+else if(cf==='viradinho')cafe='Viradinho de banana com farinha de mandioca e '+n+' ovos mexidos';
 else{cafe=cap(carb(c3,'dr'))+' com '+n+' '+ovo;use('carb',c3);USE.dr++}
 eggs+=n;
-if(fr)cafe+=' e '+FOOD.fruta.find(f=>f[0]===fr)[1].toLowerCase();
+if(fr)cafe+='. Fruta: '+FOOD.fruta.find(f=>f[0]===fr)[1].toLowerCase();
 const almoco=cap(join([pot?LEG[pot][0]:n+' ovos cozidos',carb(c1,fm),v1?VEG[v1]:null]));
 if(!pot)eggs+=n;
 let t=types[d%types.length];
@@ -243,8 +244,8 @@ else if(t==='moqueca'){jantar='Moqueca de ovos com '+cb;eggs+=n}
 else if(t==='hamb'){jantar='Hambúrguer de '+FOOD.leg.find(f=>f[0]===pot)[1].toLowerCase()+' com '+carb(c2,'dr')+(v2?' e '+VEG[v2]:'');eggs+=1;use('veg',v2);USE.dr++}
 else{jantar='Escondidinho de '+LEG[pot][0]+' coberto com '+CARB[c2].pu;USE.pu++}
 const lan=[];
-if(big){const ban=F.includes('banana');lan.push((ban?'2 bananas':'1 fruta')+' e 1 ovo cozido');if(ban)use('fruta','banana');lan.push(cap(carb(c3,'dr'))+' com 2 ovos cozidos');use('carb',c3);USE.dr++;eggs+=3}
-else lan.push(fr?'1 '+FOOD.fruta.find(f=>f[0]===F[(d+2)%F.length])[1].toLowerCase():'Ovo cozido');
+if(big){const ban=F.includes('banana');lan.push((ban?'2 bananas'+(has('canela')?' com canela':''):'1 fruta')+' e 1 ovo cozido');if(ban)use('fruta','banana');lan.push(cap(carb(c3,'dr'))+' com 2 ovos cozidos');use('carb',c3);USE.dr++;eggs+=3}
+else{const lf=F.length?F[(d+2)%F.length]:null;lan.push(!lf?'Ovo cozido':lf==='banana'&&has('canela')?'1 banana amassada com canela':({melancia:'1 fatia de melancia',abacaxi:'2 fatias de abacaxi',mamao:'Meio mamão'}[lf]||'1 '+FOOD.fruta.find(f=>f[0]===lf)[1].toLowerCase()))}
 let prep='';
 if(pot&&dw===0)prep=cfg.time==='pouco'?'Dia de preparo: panela de '+LEG[pot][0]+', cozinhe as raízes da semana e deixe ovos cozidos prontos.':'Hoje: fazer a panela de '+LEG[pot][0]+'.';
 else if(pot&&dw===3)prep='Hoje: fazer a panela de '+LEG[pot][0]+' para os próximos dias.';
@@ -280,7 +281,7 @@ document.getElementById('weeks').innerHTML=Array.from({length:weeks},(_,w)=>'<bu
 const days=PLAN.slice(wkSel*7,wkSel*7+7);const S={leg:new Set(),carb:new Set(),veg:new Set(),fruta:new Set(),cafe:new Set()};let eggs=0;
 const nm=(cat,id)=>FOOD[cat].find(f=>f[0]===id);
 days.forEach(p=>{eggs+=p.eggs;if(p.cf)S.cafe.add(p.cf);p.items.forEach(id=>{for(const k in S)if(nm(k,id))S[k].add(id)});const txt=(p.cafe+' '+p.jantar+' '+p.lan.join(' ')+' '+p.almoco).toLowerCase();FOOD.carb.forEach(f=>{if(!cfg.no.includes(f[0])&&txt.includes(CARB[f[0]].cz.split(' ')[0]))S.carb.add(f[0])});FOOD.veg.forEach(f=>{if(!cfg.no.includes(f[0])&&txt.includes(f[1].toLowerCase()))S.veg.add(f[0])});if(txt.includes('banana'))S.fruta.add('banana')});
-const cafeN={cuscuz:'Flocão de milho',tapioca:'Goma de tapioca',mingau:'Aveia'};
+const cafeN={cuscuz:'Flocão de milho',tapioca:'Goma de tapioca',mingau:'Aveia',viradinho:'Farinha de mandioca (sem sal)'};
 const groups=[['Ovos',[Math.ceil(eggs/30)+(Math.ceil(eggs/30)>1?' cartelas':' cartela')+' de 30 ovos (uns '+eggs+' na semana)']],
 ['Grãos',[...S.leg].map(i=>'500 g de '+nm('leg',i)[1].toLowerCase())],
 ['Café da manhã',[...S.cafe].map(i=>cafeN[i])],
@@ -292,7 +293,7 @@ document.getElementById('list').innerHTML=groups.map((g,gi)=>'<div class="grp"><
 function drawRecs(){
 const pp=eq('pp'),af=eq('af'),fo=eq('forno'),mo=eq('mo');
 const ref=join([has('cebola')?'1 cebola':'',has('alho')?'3 dentes de alho':''].filter(Boolean));
-const tmp=join(TEMPS.filter(t=>['pimenta','acafrao','gengibre'].includes(t[0])&&has(t[0])).map(t=>t[1].toLowerCase()));
+const tmp=join(TEMPS.filter(t=>['pimenta','acafrao','gengibre','pdc'].includes(t[0])&&has(t[0])).map(t=>t[1].toLowerCase()));
 document.getElementById('prepIntro').textContent=cfg.time==='pouco'?'Pouco tempo: cozinhe em quantidade no primeiro dia de cada semana e no quarto dia. No resto, é só esquentar e montar o prato.':'Com mais tempo: dá para variar os pratos do jantar. As panelas de grãos continuam rendendo 3 a 4 dias.';
 const R=[];
 if(USE.leg.size){const st=[];if(ref)st.push('Refogue '+ref+' picados num fio de óleo'+(pp?' (na panela de pressão, se for elétrica use a função refogar).':'.'));
@@ -308,7 +309,8 @@ const cafeSt=[];
 if(USE.cafe.has('cuscuz'))cafeSt.push(mo?'Cuscuz: flocão e água na mesma quantidade, espere 5 min, tampe e leve 2 a 3 min ao micro-ondas.':'Cuscuz: hidrate o flocão com a mesma quantidade de água por 5 min e cozinhe no vapor (cuscuzeira ou escorredor sobre panela com água) por 10 min.');
 if(USE.cafe.has('tapioca'))cafeSt.push('Tapioca: 3 colheres de goma na frigideira quente, sem óleo, 1 min de cada lado. Recheie com o ovo.');
 if(USE.cafe.has('mingau'))cafeSt.push(mo?'Mingau: 3 colheres de aveia e 1 copo de água, 2 min no micro-ondas, mexendo na metade. Fruta amassada adoça sem açúcar.':'Mingau: 3 colheres de aveia e 1 copo de água na panela, mexendo uns 5 min. Fruta amassada adoça sem açúcar.');
-if(cafeSt.length)R.push(['Café da manhã','5 a 10 min',cafeSt,'']);
+if(USE.cafe.has('viradinho'))cafeSt.push('Viradinho de banana: refogue '+(ref||'um fio de óleo')+(ref?' num fio de óleo':'')+', junte 2 bananas-da-terra (ou bananas maduras) em rodelas e doure uns 5 min. Desligue o fogo e misture 4 colheres de farinha de mandioca. Sirva com os ovos.');
+if(cafeSt.length)R.push(['Café da manhã','5 a 10 min',cafeSt,USE.cafe.has('viradinho')?'Use farinha de mandioca pura: confira no rótulo se não tem sal.':'']);
 R.push(['Ovos','3 a 10 min',['Cozido: 10 min na água fervendo'+(pp?', ou 5 min na panela de pressão com 1 xícara de água':'')+'. Depois, água fria. Faça vários de uma vez.','Mexido: 3 min na frigideira'+(has('cebola')?' com cebola':'')+'.','Omelete: bata os ovos com o legume picado e cozinhe na frigideira tampada, fogo baixo, 5 min'+(af?' (ou em forminha na air fryer, 160 °C por 10 a 12 min)':'')+'.'].concat(mo?['Na caneca: bata 2 ovos e deixe 1 min no micro-ondas.']:[]),'']);
 if(USE.j.has('moqueca'))R.push(['Moqueca de ovos','20 min',[(ref?'Refogue '+ref+' em rodelas':'Aqueça um fio de óleo')+' numa panela larga.','Junte meio copo de '+(cfg.eco?'água':'leite de coco')+(tmp?' e '+tmp:'')+'.','Quebre os ovos por cima, tampe e deixe 8 min em fogo baixo.'+(has('cheiro')?' Finalize com cheiro-verde.':'')],'']);
 if(USE.j.has('hamb'))R.push(['Hambúrguer de grão','25 min',['Escorra 2 xícaras do grão já cozido e amasse com um garfo.','Misture 1 ovo e 4 colheres de flocão ou aveia, até dar liga. Modele.',af?'Air fryer a 180 °C por 15 min, virando na metade.':fo?'Forno a 200 °C por 25 min, virando na metade.':'Frigideira com um fio de óleo, 4 min de cada lado.'],'']);
@@ -320,6 +322,8 @@ if(has('limao'))K.push(['Limão no final','Espremido na hora, já no prato. O az
 if(has('alho'))K.push(['Alho dourado crocante','Alho em lâminas com um fio de óleo '+(af?'na air fryer, 160 °C por 5 a 6 min':'na frigideira em fogo baixo, até dourar')+', olhando para não queimar. Guarde num pote e jogue por cima de tudo.']);
 if(has('cebola'))K.push(['Cebola caramelizada','Fogo baixo, um fio de óleo, mexendo de vez em quando por 15 a 20 min, até ficar bem marrom. Faça bastante de uma vez.']);
 if(has('pimenta')||has('gengibre'))K.push(['Acordar o prato',join([has('pimenta')?'Pimenta':'',has('gengibre')?'gengibre ralado':''].filter(Boolean))+' dão força a sopas e ovos.']);
+if(has('pdc'))K.push(['Pimenta-de-cheiro','Perfuma a comida e quase não arde. Pique sem as sementes e refogue junto com '+(join([has('alho')?'o alho':'',has('cebola')?'a cebola':''].filter(Boolean))||'os legumes')+', ou ponha na sopa e nos ovos.']);
+if(has('canela'))K.push(['Canela na banana','Banana amassada ou assada com canela vira um doce sem nenhum açúcar. Só na fruta e no mingau, não na comida salgada.']);
 K.push(['Dourar bem','Raiz e legume bem tostados têm muito mais sabor que cozidos.']);
 document.getElementById('salt').innerHTML='<div class="salt"><h3>Truques para não sentir falta do sal</h3><p>Nenhum leva sal, mas todos dão aquele sabor mais forte.</p>'+K.map(k=>'<div class="trk"><b>'+esc(k[0])+'</b><p>'+esc(k[1])+'</p></div>').join('')+'</div>'}
 function chips(el,items,isOn,cls,onTap){const box=document.getElementById(el);box.innerHTML=items.map(i=>{const on=isOn(i[0]);return '<button class="chip '+(on?cls:'')+'" aria-pressed="'+on+'" data-v="'+i[0]+'">'+esc(i[1])+'</button>'}).join('');box.onclick=e=>{const b=e.target.closest('.chip');if(b){onTap(b.dataset.v);update()}}}
