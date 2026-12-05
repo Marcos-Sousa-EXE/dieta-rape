@@ -46,9 +46,11 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 Chivo,system-ui,sans-serif;letter-spacing:
 .cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .status{margin:14px 0 0;font-size:15px;color:#dfe9e1}
 .tabs{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
-.tabs .in{max-width:720px;margin:0 auto;display:flex;width:100%}
+.tabs .in{position:relative;max-width:720px;margin:0 auto;display:flex;width:100%}
+.tabs .tind{position:absolute;bottom:0;left:0;height:3px;border-radius:3px 3px 0 0;background:var(--brown);transition:transform .38s cubic-bezier(.3,1.25,.5,1),width .38s ease}
 .tab{flex:1;min-height:48px;border:0;background:none;color:var(--soft);font:600 15px Inter,sans-serif;border-bottom:3px solid transparent;cursor:pointer;padding:0 4px}
-.tab[aria-selected=true]{color:var(--ink);border-color:var(--brown)}
+.tab{transition:color .25s}
+.tab[aria-selected=true]{color:var(--ink)}
 main{padding:20px max(5vw,16px) 40px}
 section{max-width:720px;margin:0 auto}
 [hidden]{display:none!important}
@@ -93,13 +95,28 @@ label.it input:checked+span{text-decoration:line-through;color:var(--soft)}
 .row{display:flex;flex-wrap:wrap;gap:12px}
 .row label{display:grid;gap:4px;font-size:15px;font-weight:600}
 .row input{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sug{margin-top:28px;padding:18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.sug h3{font:700 19px Chivo,sans-serif;margin:0 0 2px}
+.sug form{display:grid;gap:6px}
+.sug label{font-size:15px;font-weight:600;margin-top:6px}
+.sug .opt{font-weight:400;color:var(--soft)}
+.sug input,.sug textarea{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.sug textarea{resize:vertical;min-height:96px}
+.sug input:focus-visible,.sug textarea:focus-visible{outline:3px solid var(--brown);outline-offset:1px}
+.sug .btn{margin-top:10px}
+.sugErr{color:#c0392b;font-size:14px;margin:4px 0 0}
+.sugOk{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 35%,transparent);font-size:15px}
+.sugLink{margin:22px 0 0;text-align:center}
+.linkbtn{background:none;border:0;color:var(--brown);font:600 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0 8px}
+.linkbtn:focus-visible{outline:3px solid var(--brown);outline-offset:2px;border-radius:6px}
 .catl{font-size:14px;color:var(--brown);font-weight:600;margin:12px 0 6px}
 @media(prefers-reduced-motion:no-preference){
 .cell{transition:transform .15s ease,background .2s}
 .cell:active{transform:scale(.9)}
 .intro .cell{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*28ms)}
 .cell.today{animation:pulse 2.4s ease-in-out 1.2s 3}
-section:not([hidden]){animation:fade .3s ease both}
+section.from-r{animation:slideR .34s cubic-bezier(.2,.8,.3,1) both}
+section.from-l{animation:slideL .34s cubic-bezier(.2,.8,.3,1) both}
 .meal{animation:rise .4s ease both}
 .meal:nth-child(2){animation-delay:.06s}.meal:nth-child(3){animation-delay:.12s}.meal:nth-child(4){animation-delay:.18s}.meal:nth-child(5){animation-delay:.24s}
 .chip,.btn{transition:transform .12s,background .2s,color .2s}
@@ -109,6 +126,9 @@ label.it input:checked{animation:check .3s ease}
 @keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(198,232,107,.35)}}
 @keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.tabs .tind,.tab{transition:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes slideL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes check{50%{transform:scale(1.35)}}
 </style>
@@ -128,7 +148,7 @@ label.it input:checked{animation:check .3s ease}
 <button class="tab" role="tab" id="t-compras" aria-selected="false">Compras</button>
 <button class="tab" role="tab" id="t-preparos" aria-selected="false">Preparos</button>
 <button class="tab" role="tab" id="t-ajustes" aria-selected="false">Ajustes</button>
-</div></nav>
+<span class="tind" id="tind" aria-hidden="true"></span></div></nav>
 
 <main>
 <section id="p-dia">
@@ -140,6 +160,7 @@ label.it input:checked{animation:check .3s ease}
 <div class="nav"><button class="btn" id="prev">← Dia anterior</button><button class="btn" id="next">Próximo dia →</button></div>
 <div class="rec" style="margin-top:16px" id="portion"></div>
 <div class="warn">Este cardápio é uma sugestão. As regras, o tempo e o fechamento da dieta são os que o seu guia passar.</div>
+<p class="sugLink"><button type="button" class="linkbtn" data-sug>Tem uma sugestão? Mandar sugestão</button></p>
 </section>
 
 <section id="p-compras" hidden>
@@ -148,6 +169,7 @@ label.it input:checked{animation:check .3s ease}
 <div class="weeks" id="weeks"></div>
 <div id="list"></div>
 <div class="warn">Nada de industrializado: sem tempero pronto, caldo em cubo, molho pronto, leite de coco ou coco ralado de pacote. Flocão, goma de tapioca, farinha de mandioca, aveia e óleo estão liberados; confira no rótulo se não têm sal nem açúcar. Grãos e ovos saem mais baratos no atacarejo; legumes e frutas, na feira, no fim do horário.</div>
+<p class="sugLink"><button type="button" class="linkbtn" data-sug>Tem uma sugestão? Mandar sugestão</button></p>
 </section>
 
 <section id="p-preparos" hidden>
@@ -156,6 +178,7 @@ label.it input:checked{animation:check .3s ease}
 <div id="salt"></div>
 <div id="recs"></div>
 <div class="warn">Sem sal por vários dias: beba bastante água. Se sentir tontura forte, desmaio, cãibras fortes ou muita fraqueza, fale com quem te guia e procure um posto de saúde.</div>
+<p class="sugLink"><button type="button" class="linkbtn" data-sug>Tem uma sugestão? Mandar sugestão</button></p>
 </section>
 
 <section id="p-ajustes" hidden>
@@ -172,6 +195,19 @@ label.it input:checked{animation:check .3s ease}
 <div class="set"><h3>Peso</h3><div class="chips" id="goals"></div></div>
 <div class="set"><h3>Bolso</h3><div class="chips" id="ecos"></div></div>
 <button class="btn" id="reset">Voltar ao padrão</button>
+<div class="sug" id="sug">
+<h3>Tem uma sugestão?</h3>
+<p class="when">Uma receita, um tempero, algo que faltou ou que pode melhorar.</p>
+<form id="sugForm" novalidate>
+<label for="sugNome">Seu nome <span class="opt">(opcional)</span></label>
+<input id="sugNome" type="text" maxlength="60" autocomplete="name">
+<label for="sugTexto">Sugestão</label>
+<textarea id="sugTexto" rows="4" maxlength="1000" placeholder="Ex.: dá para colocar receita de cuscuz com abóbora?"></textarea>
+<p class="sugErr" id="sugErr" hidden>Escreva a sugestão antes de enviar.</p>
+<button class="btn main" type="submit" id="sugBtn">Enviar sugestão</button>
+<p class="sugOk" id="sugOk" hidden></p>
+</form>
+</div>
 </section>
 </main>
 
@@ -406,9 +442,22 @@ document.getElementById('next').addEventListener('click',()=>{if(sel<cfg.days-1)
 document.getElementById('weeks').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){wkSel=+b.dataset.w;drawList()}});
 document.getElementById('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){checks[k]=e.target.checked;saveChk()}});
 const tabs=['dia','compras','preparos','ajustes'];
-function show(n){tabs.forEach(t=>{document.getElementById('t-'+t).setAttribute('aria-selected',t===n);document.getElementById('p-'+t).hidden=t!==n})}
+let cur='dia';const tind=document.getElementById('tind');
+function placeInd(){const b=document.getElementById('t-'+cur);tind.style.width=b.offsetWidth+'px';tind.style.transform='translateX('+b.offsetLeft+'px)'}
+function show(n){const dir=tabs.indexOf(n)>=tabs.indexOf(cur)?'from-r':'from-l';const changed=n!==cur;cur=n;
+tabs.forEach(t=>{document.getElementById('t-'+t).setAttribute('aria-selected',t===n);const sec=document.getElementById('p-'+t);sec.hidden=t!==n;sec.classList.remove('from-r','from-l');if(t===n&&changed){void sec.offsetWidth;sec.classList.add(dir)}});placeInd()}
+addEventListener('resize',placeInd);requestAnimationFrame(placeInd);
 tabs.forEach(t=>document.getElementById('t-'+t).addEventListener('click',()=>show(t)));
 document.getElementById('goSet').addEventListener('click',()=>{show('ajustes');window.scrollTo(0,0)});
+const SUG_URL='https://script.google.com/macros/s/AKfycbx35PKskV4_PALmdSvJ8Yxs0OUZj40gLmUyOkKeEpNUVRIiWWjZlCXANJKKezT_lfoy/exec';
+const sf=document.getElementById('sugForm'),st=document.getElementById('sugTexto'),se=document.getElementById('sugErr'),so=document.getElementById('sugOk'),sb=document.getElementById('sugBtn');
+st.addEventListener('input',()=>{se.hidden=true});
+document.querySelectorAll('[data-sug]').forEach(b=>b.addEventListener('click',()=>{show('ajustes');requestAnimationFrame(()=>{document.getElementById('sug').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>st.focus({preventScroll:true}),500)})}));
+sf.addEventListener('submit',async e=>{e.preventDefault();const txt=st.value.trim();if(!txt){se.hidden=false;st.focus();return}
+sb.disabled=true;sb.textContent='Enviando…';so.hidden=true;
+try{await fetch(SUG_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams({nome:document.getElementById('sugNome').value.trim(),sugestao:txt})});
+so.textContent='Obrigado! Sua sugestão foi enviada.';st.value=''}catch(err){so.textContent='Não deu para enviar agora. Confira a internet e tente de novo.'}
+so.hidden=false;sb.disabled=false;sb.textContent='Enviar sugestão'});
 clampSel();render();drawSet();
 setTimeout(()=>grid.classList.remove('intro'),1800);
 }
