@@ -110,6 +110,36 @@ label.it input:checked+span{text-decoration:line-through;color:var(--soft)}
 .linkbtn{background:none;border:0;color:var(--brown);font:600 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:0 8px}
 .linkbtn:focus-visible{outline:3px solid var(--brown);outline-offset:2px;border-radius:6px}
 .catl{font-size:14px;color:var(--brown);font-weight:600;margin:12px 0 6px}
+.rtimes{display:grid;gap:8px;justify-items:start}
+.rrow{display:flex;gap:12px;align-items:center}
+.rtimes label{display:flex;align-items:center;gap:6px;font-weight:600}
+.rtimes input{font:16px Inter,sans-serif;min-height:44px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.rtimes .linkbtn{font-size:14px}
+#newsList .linkbtn{min-height:0;padding:0;font-size:inherit;display:inline}
+.nextr{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:15px}
+.nextr b{color:var(--brown)}
+.glinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rapeAlert{position:fixed;left:16px;right:16px;top:16px;margin:0 auto;z-index:50;max-width:440px;background:#1f3d2b;color:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center}
+.rapeAlert p{margin:0;flex:1;font-size:16px}
+.rapeAlert b{font:800 18px Chivo,sans-serif;display:block}
+.rapeAlert button{background:#fff;color:#1f3d2b;border:0;border-radius:10px;min-height:44px;padding:0 14px;font:700 15px Inter,sans-serif}
+@media(prefers-reduced-motion:no-preference){.rapeAlert{animation:rise .4s ease}}
+.inds{display:block;margin-top:5px;opacity:.55;font-size:12px;font-weight:500;line-height:1.4;color:var(--brown)}
+.inds svg{width:12px;height:12px;vertical-align:-1px;margin-right:4px}
+.meal.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.meal .chev{grid-column:1/-1;justify-self:end;margin-top:-6px;font-size:12px;color:var(--soft);display:flex;align-items:center;gap:4px}
+.meal .chev svg{width:14px;height:14px;transition:transform .3s ease}
+.meal[aria-expanded="true"] .chev svg{transform:rotate(180deg)}
+.how{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.meal[aria-expanded="true"] .how{grid-template-rows:1fr}
+.how>div{overflow:hidden}
+.how ul{list-style:none;margin:6px 0 2px;padding:10px 0 0;border-top:1px dashed var(--line);display:grid;gap:2px}
+.how .linkbtn{min-height:40px;padding:0;text-align:left;display:flex;align-items:center;gap:8px;font-size:15px;text-decoration:none}
+.how .linkbtn::after{content:'›';font-size:20px;line-height:1}
+.how .howT{margin:0;font-size:13px;color:var(--soft)}
+.rec{scroll-margin-top:72px}
+.rec.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--brown)}100%{box-shadow:0 0 0 0 transparent}}
 .kc{display:block;font:500 12px Inter,sans-serif;color:var(--soft);margin-top:2px}
 .eat{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .eat .chip{min-height:38px;font-size:14px;padding:0 12px}
@@ -185,9 +215,14 @@ label.it input:checked{animation:check .3s ease}
 
 <main>
 <section id="p-dia">
-<div class="hello" id="hello" hidden><p><b>Deixe o cardápio do seu jeito.</b> Em Ajustes você marca o que não come, os aparelhos que tem em casa e quanto tempo tem para cozinhar. O cardápio se refaz sozinho.</p><div class="row" style="margin-bottom:12px"><label>Quando você começa?<input type="date" id="start2"></label></div><button class="btn main" id="goSet">Ajustar o resto do cardápio</button></div>
+<div class="hello" id="hello" hidden><p><b>Deixe o cardápio do seu jeito.</b> Em Ajustes você marca o que não come, os aparelhos que tem em casa e quanto tempo tem para cozinhar. O cardápio se refaz sozinho.</p><div class="row" style="margin-bottom:12px"><label>Quando você começa?<input type="date" id="start2"></label><label>Quantos dias?<input type="number" id="days2" min="3" max="42" inputmode="numeric" style="width:6em"></label></div>
+<p class="catl">Horários da consagração do rapé</p><p class="when">Os horários que o seu guia passou. O app avisa na hora.</p>
+<div class="rtimes" id="hTimes" style="margin-bottom:14px"></div>
+<p class="goalnote" id="helloMsg" style="margin:0 0 10px"></p>
+<div class="nav" style="margin:0"><button class="btn main" id="helloOk" type="button">Pronto</button><button class="btn" id="goSet">Ajustar o resto do cardápio</button></div></div>
 <h2 id="dTitle"></h2>
 <p class="when" id="dWhen"></p>
+<div id="nextR"></div>
 <div id="prep"></div>
 <div id="kbar"></div>
 <div id="meals"></div>
@@ -235,10 +270,16 @@ label.it input:checked{animation:check .3s ease}
 <section id="p-ajustes" hidden>
 <h2>Ajustes</h2>
 <p class="when">Tudo muda na hora e fica guardado neste celular.</p>
-<div class="set"><h3>Datas</h3><div class="row">
+<div class="set"><h3>Datas e horários</h3><div class="row">
 <label>Início<input type="date" id="start"></label>
 <label>Quantos dias<input type="number" id="days" min="3" max="42" inputmode="numeric" style="width:7em"></label>
-</div></div>
+</div>
+<p class="catl" style="margin-top:18px">Horários do rapé</p><p class="when">Coloque os horários que o seu guia passou. O app avisa na hora, todos os dias da dieta.</p><div class="rtimes" id="rtimes"></div>
+<p class="catl" style="margin-top:16px">Para tocar mesmo com o app fechado</p>
+<p class="when">O celular só deixa tocar alarme com o app fechado pelo calendário. Este botão coloca um lembrete em cada horário, do primeiro ao último dia da dieta.</p>
+<button class="btn main" id="icsBtn" type="button">Colocar os alarmes no meu celular</button>
+<p class="goalnote" id="icsMsg"></p>
+<details style="margin-top:10px"><summary>Usa o Google Agenda?</summary><p class="when" style="margin-top:8px">Toque em cada horário para adicionar. Na tela do Google Agenda, em notificação, escolha <b>no horário do evento</b>.</p><div class="glinks" id="glinks"></div></details></div>
 <div class="set"><h3>O que você não come</h3><p class="when">Toque para riscar.</p><div id="foods"></div></div>
 <div class="set"><h3>Temperos que sua dieta libera</h3><p class="when">Todos in natura, sem sal.</p><div class="chips" id="temps"></div></div>
 <div class="set"><h3>O que você tem em casa</h3><p class="when">O fogão já conta.</p><div class="chips" id="eqs"></div></div>
@@ -266,6 +307,11 @@ label.it input:checked{animation:check .3s ease}
 </section>
 </main>
 
+<dialog id="newsDlg" aria-labelledby="newsT">
+<h3 id="newsT">Novidades no app</h3>
+<ul id="newsList" style="margin:0 0 4px;padding-left:20px;display:grid;gap:10px"></ul>
+<div class="nav"><button class="btn" id="newsGo">Colocar meus horários</button><button class="btn main" id="newsOk" autofocus>Entendi</button></div>
+</dialog>
 <dialog id="pesoDlg" aria-labelledby="pesoDlgT">
 <h3 id="pesoDlgT">Antes de ativar</h3>
 <p>A dieta do rapé não é sobre o peso. É um tempo de preparo para se conectar com a medicina: concentração, limpeza e cuidado com o corpo e com o espírito.</p>
@@ -288,7 +334,7 @@ const CARB={mandioca:{cz:'mandioca cozida',pu:'purê de mandioca',dr:'mandioca',
 const LEG={lentilha:['lentilha','sopa de lentilha',12,25],ervilha:['ervilha','sopa de ervilha',15,40],grao:['grão-de-bico refogado','sopa de grão-de-bico',30,90],feijao:['feijão','caldo de feijão',25,60]};
 const VEG={repolho:'salada de repolho',cenoura:'cenoura ralada',abobrinha:'abobrinha refogada',chuchu:'chuchu refogado',couve:'couve refogada',beterraba:'beterraba ralada',vagem:'vagem refogada',berinjela:'berinjela grelhada',tomate:'vinagrete de tomate',pepino:'salada de pepino',quiabo:'quiabo refogado'};
 const OMV=['abobrinha','couve','cenoura','tomate','vagem','chuchu'];
-const TEMPS=[['alho','Alho'],['cebola','Cebola'],['cheiro','Cheiro-verde'],['limao','Limão'],['pimenta','Pimenta'],['gengibre','Gengibre'],['acafrao','Açafrão-da-terra'],['pdc','Pimenta-de-cheiro'],['canela','Canela'],['coentro','Coentro'],['hortela','Hortelã'],['alecrim','Alecrim'],['louro','Louro'],['cominho','Cominho'],['urucum','Urucum (colorau)'],['cravo','Cravo'],['azeite','Azeite'],['oleococo','Óleo de coco']];
+const TEMPS=[['alho','Alho'],['cebola','Cebola'],['cheiro','Cheiro-verde'],['limao','Limão'],['pimenta','Pimenta'],['gengibre','Gengibre'],['acafrao','Açafrão-da-terra'],['pdc','Pimenta-de-cheiro'],['canela','Canela'],['coentro','Coentro'],['hortela','Hortelã'],['alecrim','Alecrim'],['oregano','Orégano'],['louro','Louro'],['cominho','Cominho'],['urucum','Urucum (colorau)'],['cravo','Cravo'],['azeite','Azeite'],['oleococo','Óleo de coco']];
 const EQS=[['af','Air fryer'],['forno','Forno'],['mo','Micro-ondas'],['pp','Panela de pressão'],['liq','Liquidificador']];
 const DOWS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const AB=['D','S','T','Q','Q','S','S'];
@@ -300,11 +346,16 @@ const parse=s=>{const p=String(s).split('-').map(Number);return new Date(p[0],p[
 const fmt=d=>d.getDate()+'/'+(d.getMonth()+1);
 const now=new Date();const T0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 function nextMonday(){const d=new Date(T0);d.setDate(d.getDate()+((8-d.getDay())%7||7));return d}
-const DEF=()=>({start:'',days:21,no:[],temp:TEMPS.map(t=>t[0]),eq:[],time:'pouco',goal:'manter',eco:0,kc:1,sex:'m',age:'',cm:'',kg:'',act:2,peso:0});
+const FEATHER='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5C14 4 8.5 8.5 6.5 15.5l-1 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M20.5 3.5c.5 6-3.5 12-11.5 13.5L6.6 15C8 9.5 13 5 20.5 3.5Z" fill="currentColor" opacity=".35"/><path d="M11 11.5l3.5-.5M9.5 14l3-.3M13 8.8l3-.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M5.5 18.5 3.5 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const IND=[[/farofa de ovo/i,'do Txai\u00a0Gabriel'],[/amendoim/i,'do Txai\u00a0Gabriel'],[/cubinhos/i,'da Txai\u00a0Raquel'],[/viradinho doce/i,'da Txai\u00a0Lidia'],[/banana-da-terra assada/i,'da Txai\u00a0Lidia'],[/tapioca/i,'do Txai\u00a0Rodrigo'],[/batata cozida/i,'da Txai\u00a0Taynara']];
+const indOf=t=>{const w=[...new Set(IND.filter(x=>x[0].test(t)).map(x=>x[1]))];return w.length?'<small class="inds">'+FEATHER+'Indicação '+join(w)+'</small>':''};
+const NEWS_V=1;
+const NEWS=['<b>Como preparar:</b> toque numa refeição, na aba Dia, para ver os preparos dela e ir direto para cada um.','<b>Horários do rapé:</b> coloque os horários da consagração e o app avisa na hora. Também dá para colocar os alarmes no calendário do celular, para tocar mesmo com o app fechado. Fica em Ajustes, junto com as datas.','<b>Nova receita:</b> batata-doce em cubinhos na air fryer, com um fio de azeite e orégano.','<b>Orégano</b> entrou na lista de temperos.','<b>Indicações da família:</b> algumas receitas agora mostram uma peninha com o nome de quem indicou. Quer ver o seu nome no app? Mande a sua receita pela <button type="button" class="linkbtn" data-newssug>caixa de sugestões</button>.'];
+const DEF=()=>({start:'',days:21,no:[],temp:TEMPS.map(t=>t[0]),eq:[],time:'pouco',goal:'manter',eco:0,kc:1,sex:'m',age:'',cm:'',kg:'',act:2,peso:0,rape:['','',''],helloDone:0,t2:1,seenNews:NEWS_V});
 let cfg,saved=false;
-try{const s=JSON.parse(localStorage.getItem('rape-cfg-v1')||'null');if(s){cfg=Object.assign(DEF(),s);saved=true}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('rape-cfg-v1')||'null');if(s){cfg=Object.assign(DEF(),s);saved=true;if(s.helloDone===undefined)cfg.helloDone=s.start?1:0;if(s.t2===undefined)cfg.t2=0;if(s.seenNews===undefined)cfg.seenNews=0}}catch(e){}
 if(!cfg)cfg=DEF();
-const fixGoal=()=>{if(!['perder','manter','ganhar'].includes(cfg.goal))cfg.goal='manter'};fixGoal();
+const fixGoal=()=>{if(!['perder','manter','ganhar'].includes(cfg.goal))cfg.goal='manter';if(!Array.isArray(cfg.rape))cfg.rape=['','',''];if(!cfg.t2){if(!cfg.temp.includes('oregano'))cfg.temp.push('oregano');cfg.t2=1}};fixGoal();
 try{const q=new URLSearchParams(location.search).get('c');if(q){const o=JSON.parse(atob(q.replace(/-/g,'+').replace(/_/g,'/')));if(o&&typeof o==='object'){cfg=Object.assign(DEF(),o);saved=true;try{localStorage.setItem('rape-cfg-v1',JSON.stringify(cfg))}catch(e){}}history.replaceState(null,'',location.pathname)}}catch(e){}
 fixGoal();
 const save=()=>{saved=true;try{localStorage.setItem('rape-cfg-v1',JSON.stringify(cfg))}catch(e){}};
@@ -314,7 +365,7 @@ const has=t=>cfg.temp.includes(t),eq=e=>cfg.eq.includes(e);
 const okF=x=>!cfg.no.includes(x);
 function pool(cat){const ok=FOOD[cat].filter(f=>!cfg.no.includes(f[0]));if(!cfg.eco)return ok.map(f=>f[0]);const ch=ok.filter(f=>!f[2]);return (ch.length?ch:ok).map(f=>f[0])}
 function where(){return eq('af')?'na air fryer':eq('forno')?'no forno':'dourada na frigideira'}
-function carb(c,fm){if(!c)return 'legumes cozidos';const o=CARB[c];if(fm==='dr'&&o.dr)return o.dr+' '+where();if(fm==='pu'&&o.pu)return o.pu;return o.cz}
+function carb(c,fm){if(!c)return 'legumes cozidos';const o=CARB[c];if(c==='batatadoce'&&fm==='dr'&&eq('af')){USE.bdc=1;return 'batata-doce em cubinhos na air fryer'+(has('oregano')?' com orégano':'')}if(fm==='dr'&&o.dr)return o.dr+' '+where();if(fm==='pu'&&o.pu)return o.pu;return o.cz}
 let PLAN=[],USE={};
 const LK={lentilha:170,ervilha:170,grao:220,feijao:150};
 const CK={mandioca:250,batata:170,abobora:80,bdt:250,batatadoce:160,inhame:190,mandioquinha:160,arroz:230};
@@ -416,10 +467,10 @@ const big=cfg.goal==='ganhar';const rows=[['Café',p.cafe,p.kc.cafe]];if(big)row
 const M=cfg.peso&&cfg.kc?meta():0,base=rows.reduce((a,r)=>a+r[2],0),mult=M?Math.min(2.2,Math.max(.6,M/base)):1;
 rows.forEach(r=>r[3]=Math.round(r[2]*mult/10)*10);
 const key=iso(p.dt),E=EAT[key]||{m:{},x:[]};
-document.getElementById('meals').innerHTML=rows.map((r,i)=>'<div class="meal"><b>'+r[0]+(M?'<span class="kc">~'+r[3].toLocaleString('pt-BR')+' kcal</span>':'')+'</b><span>'+esc(r[1])+'</span>'+(M?'<div class="eat" data-m="'+i+'">'+[['all','Comi tudo'],['half','Comi metade'],['skip','Pulei']].map(o=>'<button class="chip'+(E.m[i]===o[0]?' on':'')+'" aria-pressed="'+(E.m[i]===o[0])+'" data-e="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>':'')+'</div>').join('');
+document.getElementById('meals').innerHTML=rows.map((r,i)=>{const hw=howOf(r[1]);return '<div class="meal'+(hw.length?' tap" tabindex="0" aria-expanded="false" data-how="1':'')+'"><b>'+r[0]+(M?'<span class="kc">~'+r[3].toLocaleString('pt-BR')+' kcal</span>':'')+'</b><span>'+esc(r[1])+indOf(r[1])+'</span>'+(M?'<div class="eat" data-m="'+i+'">'+[['all','Comi tudo'],['half','Comi metade'],['skip','Pulei']].map(o=>'<button class="chip'+(E.m[i]===o[0]?' on':'')+'" aria-pressed="'+(E.m[i]===o[0])+'" data-e="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>':'')+(hw.length?'<span class="chev">Como preparar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="how"><div><ul>'+hw.map(t=>'<li><button type="button" class="linkbtn" data-go="'+slug(t)+'">'+esc(t)+'</button></li>').join('')+'</ul></div></div>':'')+'</div>'}).join('');
 DAYROWS=rows;drawK();
 document.getElementById('prev').disabled=sel===0;document.getElementById('next').disabled=sel===cfg.days-1;
-document.getElementById('hello').hidden=saved&&!!cfg.start;document.getElementById('start2').value=cfg.start;
+document.getElementById('hello').hidden=!!cfg.helloDone||(saved&&!!cfg.start&&cfg.helloDone===undefined);document.getElementById('start2').value=cfg.start;document.getElementById('days2').value=cfg.days;document.getElementById('hTimes').innerHTML=[0,1,2].map(i=>'<div class="rrow"><label>'+(i+1)+'º<input type="time" data-hi="'+i+'" value="'+(cfg.rape[i]||'')+'" aria-label="Horário '+(i+1)+' do rapé"></label></div>').join('');
 const oil=cfg.eco?'óleo':'azeite';
 const sizeTip=M?'<p class="tip">Pela sua meta, sirva umas '+(Math.round(1.5*mult*2)/2).toLocaleString('pt-BR')+' conchas de grão e '+Math.round(6*mult)+' colheres de sopa cheias de raiz ou arroz por refeição.</p>':'';
 document.getElementById('portion').innerHTML=(cfg.goal==='perder'?'<h3>Porções mais leves</h3><p class="t">3 refeições e 1 lanche, sem pular nenhuma</p><ul><li>Metade do prato de legumes e verduras, um quarto de raízes e 1 a 2 conchas de grãos.</li><li>Os ovos e os grãos ficam: são a proteína da dieta.</li><li>Fruta no lugar de lanche pesado, e um fio pequeno de '+oil+'.</li><li>Para beber: água à vontade e chás de ervas sem açúcar.</li><li>Meta: até meio quilo por semana. Se perder mais de 1 kg numa semana, ou sentir fraqueza ou tontura, volte para Manter.</li></ul>':cfg.goal==='ganhar'?'<h3>Porções para não perder peso</h3><p class="t">5 refeições por dia, sem pular nenhuma</p><ul><li>Coma até ficar satisfeito. Na dúvida, repita o prato.</li><li>Almoço: 2 conchas cheias de grãos e metade do prato de raízes.</li><li>1 colher de sopa de '+oil+' por cima do almoço e do jantar.</li><li>Para beber: água à vontade'+(okF('aguacoco')?', água de coco':'')+' e chás de ervas sem açúcar.</li><li>Meta: ganhar até meio quilo por semana. Se o peso cair, aumente as porções.</li></ul>':'<h3>Porções</h3><p class="t">3 refeições e 1 lanche</p><ul><li>Coma até ficar satisfeito: a dieta não é para passar fome.</li><li>Meio prato de raízes, 1 a 2 conchas de grãos e salada à vontade.</li><li>Um fio de '+oil+' no prato ajuda a sustentar.</li><li>Para beber: água à vontade'+(okF('aguacoco')?', água de coco':'')+' e chás de ervas sem açúcar (erva-cidreira, capim-santo, hortelã).</li></ul>')+sizeTip}
@@ -458,6 +509,10 @@ const groups=[['Ovos',[Math.ceil(eggs/30)+(Math.ceil(eggs/30)>1?' cartelas':' ca
 ['Temperos',TEMPS.filter(t=>has(t[0])&&t[0]!=='azeite'&&t[0]!=='oleococo').map(t=>t[1])],
 ['Óleo',(has('azeite')&&!cfg.eco?['Azeite']:[]).concat(has('oleococo')&&!cfg.eco?['Óleo de coco']:[]).concat(['Óleo de soja ou girassol'])]].filter(g=>g[1].length);
 document.getElementById('list').innerHTML=groups.map((g,gi)=>'<div class="grp"><h3>'+g[0]+'</h3>'+g[1].map(it=>{const id='w'+wkSel+':'+it;return '<label class="it"><input type="checkbox" data-k="'+esc(id)+'"'+(checks[id]?' checked':'')+'><span>'+esc(it)+'</span></label>'}).join('')+'</div>').join('')}
+const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+let RECT=[];
+const HOW=[[/cubinhos/i,'Batata-doce em cubinhos'],[/caldo verde/i,'Caldo verde'],[/molho de tomate/i,'Ovos no molho de tomate'],[/moqueca/i,'Moqueca de ovos'],[/hambúrguer/i,'Hambúrguer de grão'],[/escondidinho/i,'Escondidinho'],[/lentilha|feijão|grão-de-bico|ervilha/i,'Panela de grãos'],[/(mandioca|batata|batata-doce|abóbora|banana-da-terra|mandioquinha|inhame) cozid|purê/i,'Raízes cozidas e purê'],[/na air fryer|no forno|dourad/i,'Raízes douradas'],[/arroz/i,'Arroz soltinho'],[/farofa de ovo/i,'Farofa de ovo'],[/cuscuz|tapioca|mingau|viradinho|virado de ovo/i,'Café da manhã'],[/amendoim/i,'Amendoim'],[/vinagrete/i,'Vinagrete'],[/repolho|cenoura ralada|beterraba|refogad|berinjela|pepino/i,'Legumes e saladas'],[/assada com canela|sorvete de banana|doce de abóbora/i,'Para quem sente falta do doce'],[/ovos? (mexidos|cozidos?)|omelete/i,'Ovos']];
+function howOf(t){let x=t.replace(/batata-doce em cubinhos[^,.]*/i,' cubinhos ').replace(/caldo verde \([^)]*\)/i,' caldo verde ');const out=[];HOW.forEach(([re,ti])=>{if(re.test(x)&&RECT.includes(ti)&&!out.includes(ti))out.push(ti)});return out}
 function drawRecs(){
 const pp=eq('pp'),af=eq('af'),fo=eq('forno'),mo=eq('mo');
 const ref=join([has('cebola')?'1 cebola':'',has('alho')?'3 dentes de alho':''].filter(Boolean));
@@ -472,6 +527,7 @@ R.push(['Panela de grãos','Rende 3 a 4 dias',st,!pp&&(USE.leg.has('grao')||USE.
 const cz=[...USE.carb].filter(c=>c!=='arroz');
 if(cz.length){R.push(['Raízes cozidas e purê',pp?'5 a 15 min na pressão':'12 a 25 min na panela',cz.map(c=>FOOD.carb.find(f=>f[0]===c)[1]+': água até cobrir, '+(pp?CARB[c].pp+' min de pressão.':'uns '+CARB[c].pn+' min, até ficar macia.')).concat(['Purê: amasse ainda quente com 1 colher de '+(cfg.eco?'óleo':'azeite')+' e um pouco da água do cozimento.','Guarde cozido na geladeira para usar na semana.']),''])}
 if(USE.carb.has('arroz'))R.push(['Arroz soltinho','20 min',['Refogue '+(has('alho')?'alho ':'')+'num fio de óleo, junte 1 xícara de arroz e 2 de água quente.','Tampe e deixe em fogo baixo uns 15 min, até secar.'],'Sem sal o arroz fica sem graça: use alho dourado e cheiro-verde por cima.']);
+if(USE.bdc)R.push(['Batata-doce em cubinhos','20 min na air fryer',['Lave bem (pode deixar a casca) e corte em cubinhos de uns 2 cm.','Regue com um fio de '+(cfg.eco||!has('azeite')?'óleo':'azeite')+(has('oregano')?' e polvilhe orégano':'')+(has('alho')?'. Se quiser, junte alho amassado':'')+'. Misture com as mãos.','Air fryer a 200 °C por 18 a 20 min, chacoalhando na metade, até dourar.'],'Fica crocante por fora e macia por dentro. A batata-doce já é docinha, então o orégano equilibra.']);
 if(USE.dr)R.push(['Raízes douradas',af?'20 a 25 min na air fryer':fo?'35 a 40 min no forno':'10 min na frigideira',af?['Corte em cubos, regue com um fio de óleo e tempere.','200 °C por 20 a 25 min, chacoalhando o cesto na metade.','Se já estiver cozida, 10 min bastam.']:fo?['Corte em cubos, regue com óleo e tempere.','Forno a 220 °C por 35 a 40 min, virando na metade.']:['Use a raiz já cozida, em pedaços.','Doure numa frigideira com um fio de óleo, 8 a 10 min, virando.'],'Quanto mais dourado, mais sabor.']);
 const cafeSt=[];
 if(USE.cafe.has('cuscuz'))cafeSt.push(mo?'Cuscuz: flocão e água na mesma quantidade, espere 5 min, tampe e leve 2 a 3 min ao micro-ondas.':'Cuscuz: hidrate o flocão com a mesma quantidade de água por 5 min e cozinhe no vapor (cuscuzeira ou escorredor sobre panela com água) por 10 min.');
@@ -485,6 +541,14 @@ if(USE.farofa)R.push(['Farofa de ovo','10 min',[(ref?'Refogue '+ref+' picados':'
 if(USE.amendoim)R.push(['Amendoim','10 min para torrar',['Compre cru e sem sal, ou já torrado sem sal (confira o rótulo).',eq('af')?'Para torrar: air fryer a 160 °C por 8 a 10 min, chacoalhando na metade.':'Para torrar: frigideira seca em fogo baixo, mexendo sempre, uns 8 min.','Espere esfriar e esfregue nas mãos para soltar a pele.'],'Um punhado (umas 2 colheres de sopa) mata a fome entre as refeições.']);
 if(USE.j.has('caldo'))R.push(['Caldo verde','30 min',['Cozinhe 4 batatas em pedaços'+(ref?' com '+ref:'')+' em 1 litro de água'+(pp?' (8 min na pressão)':' (uns 20 min)')+'.','Amasse ou bata até virar um creme.','Junte a couve fatiada bem fininha e ferva mais 3 min.',(has('azeite')&&!cfg.eco?'Fio de azeite':'Fio de óleo')+' e pimenta no prato.'],'']);
 if(USE.j.has('shak'))R.push(['Ovos no molho de tomate','20 min',[(ref?'Refogue '+ref:'Aqueça um fio de óleo')+'.','Junte 4 tomates picados'+(has('cominho')?', 1 pitada de cominho':'')+(has('pimenta')?' e pimenta':'')+'. Cozinhe uns 10 min até virar molho.','Abra espaços no molho, quebre os ovos neles, tampe e deixe 6 a 8 min.'+(has('coentro')?' Finalize com coentro.':'')],'']);
+const vg=[...USE.veg].filter(v=>v!=='tomate'&&VEG[v]);
+if(vg.length){const vs=[];const rf=vg.filter(v=>/refogad/.test(VEG[v]));const rl=vg.filter(v=>/ralad/.test(VEG[v]));
+if(rf.length)vs.push(cap(join(rf.map(v=>VEG[v].replace(' refogada','').replace(' refogado',''))))+' refogad'+(rf.length>1?'os':(/a$/.test(VEG[rf[0]])?'a':'o'))+': '+(ref?'doure '+ref+' picados':'aqueça')+' num fio de óleo, junte o legume picado e mexa de 5 a 8 min, até ficar macio mas ainda verdinho.'+(rf.includes('couve')?' A couve, fatiada bem fininha, fica pronta em 2 min.':''));
+if(rl.length)vs.push(cap(join(rl.map(v=>VEG[v].replace(' ralada',''))))+' ralad'+(rl.length>1?'as':'a')+': rale no ralo grosso na hora de comer'+(has('limao')?' e esprema limão':'')+'.');
+if(vg.includes('repolho'))vs.push('Salada de repolho: fatie bem fininho'+(has('limao')?', tempere com limão':'')+(has('cheiro')?' e cheiro-verde':'')+'. Fica melhor se descansar 10 min.');
+if(vg.includes('pepino'))vs.push('Salada de pepino: rodelas finas'+(has('limao')?' com limão':'')+(has('hortela')?' e hortelã':'')+'.');
+if(vg.includes('berinjela'))vs.push('Berinjela grelhada: fatias com um fio de óleo, '+(eq('af')?'10 min na air fryer a 200 °C':'3 min de cada lado na frigideira')+'.');
+R.push(['Legumes e saladas','5 a 10 min',vs,'Sem sal, o limão e o alho dourado dão o gosto.'])}
 if(USE.veg.has('tomate'))R.push(['Vinagrete','5 min',['Pique tomate, cebola e cheiro-verde bem miudinhos.','Tempere com '+(has('limao')?'bastante limão':'')+(has('limao')&&has('azeite')?' e ':'')+(has('azeite')?'um fio de azeite':'')+'.'],'O azedinho do limão faz o tomate parecer temperado.']);
 const DS=[];
 if(okF('coco'))DS.push('Coco fresco: fure os olhinhos e tire a água, quebre a casca, solte a polpa e rale no ralo grosso. Dura 4 dias na geladeira ou meses no congelador. Coco ralado de pacote costuma ter açúcar.');
@@ -498,7 +562,7 @@ R.push(['Ovos','3 a 10 min',['Cozido: 10 min na água fervendo'+(pp?', ou 5 min 
 if(USE.j.has('moqueca'))R.push(['Moqueca de ovos','20 min',[(ref?'Refogue '+ref+' em rodelas':'Aqueça um fio de óleo')+' numa panela larga.',(okF('tomate')?'Junte 2 tomates picados e ':'Junte ')+'meio copo de água'+(tmp?', '+tmp:'')+(has('urucum')?' e 1 colher de urucum':'')+'. Deixe apurar uns 5 min.','Quebre os ovos por cima, tampe e deixe 8 min em fogo baixo.'+(has('cheiro')?' Finalize com cheiro-verde.':'')],'']);
 if(USE.j.has('hamb'))R.push(['Hambúrguer de grão','25 min',['Escorra 2 xícaras do grão já cozido e amasse com um garfo.','Misture 1 ovo e 4 colheres de flocão ou aveia, até dar liga. Modele.',af?'Air fryer a 180 °C por 15 min, virando na metade.':fo?'Forno a 200 °C por 25 min, virando na metade.':'Frigideira com um fio de óleo, 4 min de cada lado.'],'']);
 if(USE.j.has('escond'))R.push(['Escondidinho','15 min',['Coloque o grão já pronto no fundo de um prato fundo ou travessa.','Cubra com o purê.',af||fo?'Leve '+(af?'à air fryer a 200 °C por 8 min':'ao forno a 220 °C por 15 min')+' para dourar.':'Esquente e sirva.'],'']);
-document.getElementById('recs').innerHTML=R.map(r=>'<div class="rec"><h3>'+esc(r[0])+'</h3><p class="t">'+esc(r[1])+'</p><ol>'+r[2].map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+(r[3]?'<p class="tip">'+esc(r[3])+'</p>':'')+'</div>').join('');
+RECT=R.map(r=>r[0]);document.getElementById('recs').innerHTML=R.map(r=>'<div class="rec" id="rec-'+slug(r[0])+'"><h3>'+esc(r[0])+'</h3><p class="t">'+esc(r[1])+'</p><ol>'+r[2].map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+(r[3]?'<p class="tip">'+esc(r[3])+'</p>':'')+'</div>').join('');
 const K=[];
 if(has('cheiro'))K.push(['“Sal” de ervas',(mo?'Pique cheiro-verde, espalhe entre folhas de papel-toalha e seque no micro-ondas em rodadas de 30 s até esfarelar.':'Pique cheiro-verde e deixe secar num prato em lugar arejado por 2 a 3 dias, até esfarelar.')+(has('pimenta')||has('acafrao')?' Misture com '+join([has('acafrao')?'açafrão':'',has('pimenta')?'pimenta-do-reino':''].filter(Boolean))+'.':'')+' Guarde num pote e polvilhe no prato pronto.']);
 if(has('limao'))K.push(['Limão no final','Espremido na hora, já no prato. O azedinho dá sensação de comida temperada.']);
@@ -520,7 +584,13 @@ const TN=Object.fromEntries(TEMPS.map(t=>[t[0],t[1].replace(' (colorau)','').toL
 const CB=COMB.map(c=>[c[0],c[1].filter(has)]).filter(c=>c[1].length>1);
 document.getElementById('salt').innerHTML='<div class="salt"><h3>Truques para não sentir falta do sal</h3><p>Nenhum leva sal, mas todos dão aquele sabor mais forte.</p>'+K.map(k=>'<div class="trk"><b>'+esc(k[0])+'</b><p>'+esc(k[1])+'</p></div>').join('')+(CB.length?'<h3 style="margin-top:18px">Combinações que funcionam</h3>'+CB.map(c=>'<div class="trk"><b>'+esc(c[0])+'</b><p>'+esc(cap(join(c[1].map(x=>TN[x]))))+'</p></div>').join(''):'')+'</div>'}
 function chips(el,items,isOn,cls,onTap){const box=document.getElementById(el);box.innerHTML=items.map(i=>{const on=isOn(i[0]);return '<button class="chip '+(on?cls:'')+'" aria-pressed="'+on+'" data-v="'+i[0]+'">'+esc(i[1])+'</button>'}).join('');box.onclick=e=>{const b=e.target.closest('.chip');if(b){onTap(b.dataset.v);update()}}}
-function drawSet(){
+function rapeTimes(){return [...new Set(cfg.rape.filter(t=>/^\d\d:\d\d$/.test(t)))].sort()}
+const hm=t=>{const [h,m]=t.split(':');return +h+'h'+(m!=='00'?m:'')};
+function drawRape(){const box=document.getElementById('rtimes');
+box.innerHTML=cfg.rape.map((t,i)=>'<div class="rrow"><label>'+(i+1)+'º<input type="time" data-ri="'+i+'" value="'+t+'" aria-label="Horário '+(i+1)+' do rapé"></label>'+(cfg.rape.length>1?'<button type="button" class="linkbtn" data-rd="'+i+'" aria-label="Tirar o horário '+(i+1)+'">Tirar</button>':'')+'</div>').join('')+(cfg.rape.length<6?'<button type="button" class="linkbtn" id="radd">+ Outro horário</button>':'');
+const ts=rapeTimes(),gl=document.getElementById('glinks');
+gl.innerHTML=cfg.start&&ts.length?ts.map(t=>'<a class="btn" target="_blank" rel="noopener" href="'+gcal(t)+'">'+hm(t)+'</a>').join(''):'<p class="when">Preencha a data de início e os horários primeiro.</p>'}
+function drawSet(){drawRape();
 document.getElementById('start').value=cfg.start;document.getElementById('days').value=cfg.days;
 const fb=document.getElementById('foods');
 fb.innerHTML=Object.keys(FOOD).map(k=>'<p class="catl">'+CATN[k]+'</p><div class="chips">'+FOOD[k].map(f=>{const off=cfg.no.includes(f[0]);return '<button class="chip'+(off?' off':'')+'" aria-pressed="'+off+'" data-v="'+f[0]+'">'+esc(f[1])+'</button>'}).join('')+'</div>').join('');
@@ -538,6 +608,26 @@ chips('acts',[['1','Mais parado'],['2','Moderada'],['3','Trabalho pesado ou muit
 const M=meta();document.getElementById('metaTxt').textContent=M?'Sua meta: cerca de '+M.toLocaleString('pt-BR')+' kcal por dia, para '+{perder:'perder peso com calma',manter:'manter o peso',ganhar:'ganhar peso com calma'}[cfg.goal]+'.':'Preencha idade, altura e peso para calcular a sua meta de calorias.';
 chips('pesoOn',[['0','Desligado'],['1','Ligado']],v=>String(cfg.peso)===v,'on',v=>{if(v==='1'&&!cfg.peso){document.getElementById('pesoDlg').showModal();return}cfg.peso=+v});
 chips('ecos',[['0','Cardápio normal'],['1','Modo econômico']],v=>String(cfg.eco)===v,'on',v=>{cfg.eco=+v})}
+const RAPE_TXT='Hora de consagrar o rapé. Haux Haux!';
+const stamp=(d,t)=>iso(d).replace(/-/g,'')+'T'+t.replace(':','')+'00';
+function gcal(t){const d=parse(cfg.start),e=new Date(d);const end=(()=>{const [h,m]=t.split(':').map(Number);const x=new Date(d);x.setHours(h,m+15);return stamp(x,String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0'))})();
+return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Rapé')+'&details='+encodeURIComponent(RAPE_TXT)+'&dates='+stamp(d,t)+'/'+end+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY;COUNT='+cfg.days)}
+function makeIcs(){const ts=rapeTimes(),d=parse(cfg.start),now=new Date();const dt=x=>x.getUTCFullYear()+String(x.getUTCMonth()+1).padStart(2,'0')+String(x.getUTCDate()).padStart(2,'0')+'T'+String(x.getUTCHours()).padStart(2,'0')+String(x.getUTCMinutes()).padStart(2,'0')+'00Z';
+const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dieta do Rape//PT','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ts.forEach((t,i)=>{L.push('BEGIN:VEVENT','UID:rape-'+iso(d)+'-'+t.replace(':','')+'-'+i+'@dieta-rape','DTSTAMP:'+dt(now),'DTSTART:'+stamp(d,t),'DURATION:PT15M','RRULE:FREQ=DAILY;COUNT='+cfg.days,'SUMMARY:Rapé','DESCRIPTION:'+RAPE_TXT,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+RAPE_TXT,'TRIGGER:PT0M','END:VALARM','END:VEVENT')});
+L.push('END:VCALENDAR');return L.join('\r\n')}
+function drawNext(){const box=document.getElementById('nextR');const ts=rapeTimes();if(!ts.length||!cfg.start){box.innerHTML='';return}
+const n=new Date(),ti=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-parse(cfg.start))/864e5);let txt='';
+if(ti<0)txt='Primeiro rapé: '+fmt(parse(cfg.start))+' às '+hm(ts[0]);
+else if(ti<cfg.days){const cm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');const t=ts.find(x=>x>cm);if(t)txt='Próximo rapé: hoje às '+hm(t);else if(ti+1<cfg.days)txt='Próximo rapé: amanhã às '+hm(ts[0]);}
+box.innerHTML=txt?'<p class="nextr"><span aria-hidden="true">🌿</span><span><b>'+txt.split(':')[0]+':</b>'+txt.slice(txt.indexOf(':')+1)+'</span></p>':''}
+let lastRing='';
+function ring(t){if(document.querySelector('.rapeAlert'))return;const el=document.createElement('div');el.className='rapeAlert';el.setAttribute('role','alert');
+el.innerHTML='<p><b>Hora do rapé</b>'+hm(t)+' · Hora de consagrar. Haux Haux!</p><button type="button">Ok</button>';document.body.appendChild(el);el.querySelector('button').onclick=()=>el.remove();
+try{navigator.vibrate&&navigator.vibrate([300,150,300,150,500])}catch(e){}
+try{const A=new (window.AudioContext||window.webkitAudioContext)();[[523,0],[659,.45],[784,.9],[659,1.6],[784,2.05],[1046,2.5]].forEach(([f,at])=>{const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,A.currentTime+at);g.gain.linearRampToValueAtTime(.25,A.currentTime+at+.05);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+at+1.2);o.connect(g).connect(A.destination);o.start(A.currentTime+at);o.stop(A.currentTime+at+1.3)})}catch(e){}}
+function tick(){drawNext();const ts=rapeTimes();if(!ts.length||!cfg.start)return;const n=new Date(),ti=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-parse(cfg.start))/864e5);if(ti<0||ti>=cfg.days)return;
+const cm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');const k=iso(n)+cm;if(ts.includes(cm)&&lastRing!==k){lastRing=k;ring(cm)}}
 let W=[];try{W=JSON.parse(localStorage.getItem('rape-peso-v1')||'[]')}catch(e){}
 const saveW=()=>{try{localStorage.setItem('rape-peso-v1',JSON.stringify(W))}catch(e){}};
 const kgf=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -564,7 +654,7 @@ ch.innerHTML='<svg class="wchart" viewBox="0 0 360 170" role="img" aria-label="G
 document.getElementById('wList').innerHTML=W.slice().reverse().map(w=>'<div class="wrow"><span>'+fmt(parse(w.d))+': <b>'+kgf(w.kg)+' kg</b></span><button class="linkbtn" data-wd="'+w.d+'">Apagar</button></div>').join('');
 const ps=[];if(cfg.start){for(let i=0;i<=cfg.days;i+=7){const d=parse(cfg.start);d.setDate(d.getDate()+i);ps.push((i===0?'antes de começar ('+fmt(d)+')':fmt(d)))}}
 document.getElementById('wNext').textContent=ps.length?'Pesagens sugeridas: '+join(ps)+'.':'Escolha a data de início em Ajustes para ver os dias sugeridos de pesagem.'}
-function render(){build();if(sel>=cfg.days)sel=cfg.days-1;drawGrid();drawDay();drawList();drawRecs();drawPeso()}
+function render(){build();if(sel>=cfg.days)sel=cfg.days-1;drawGrid();drawRecs();drawDay();drawList();drawPeso();drawNext()}
 function update(){save();render();drawSet()}
 document.getElementById('start2').addEventListener('change',e=>{if(e.target.value){cfg.start=e.target.value;clampSel();update()}});
 document.getElementById('start').addEventListener('change',e=>{if(e.target.value){cfg.start=e.target.value;clampSel();update()}});
@@ -582,7 +672,10 @@ function show(n){const dir=tabs.indexOf(n)>=tabs.indexOf(cur)?'from-r':'from-l';
 tabs.forEach(t=>{document.getElementById('t-'+t).setAttribute('aria-selected',t===n);const sec=document.getElementById('p-'+t);sec.hidden=t!==n;sec.classList.remove('from-r','from-l');if(t===n&&changed){void sec.offsetWidth;sec.classList.add(dir)}});placeInd()}
 addEventListener('resize',placeInd);requestAnimationFrame(placeInd);
 tabs.forEach(t=>document.getElementById('t-'+t).addEventListener('click',()=>show(t)));
-document.getElementById('goSet').addEventListener('click',()=>{show('ajustes');window.scrollTo(0,0)});
+document.getElementById('goSet').addEventListener('click',()=>{cfg.helloDone=1;save();show('ajustes');window.scrollTo(0,0);render()});
+document.getElementById('days2').addEventListener('change',e=>{const v=+e.target.value;if(v>=3&&v<=42){cfg.days=v;clampSel();update()}});
+document.getElementById('hTimes').addEventListener('change',e=>{const i=e.target.dataset.hi;if(i===undefined)return;while(cfg.rape.length<3)cfg.rape.push('');cfg.rape[+i]=e.target.value;save();drawNext();drawRape()});
+document.getElementById('helloOk').addEventListener('click',()=>{const m=document.getElementById('helloMsg');if(!cfg.start){m.textContent='Escolha a data de início primeiro.';document.getElementById('start2').focus();return}cfg.helloDone=1;save();render();window.scrollTo(0,0)});
 const SUG_URL='https://script.google.com/macros/s/AKfycbx35PKskV4_PALmdSvJ8Yxs0OUZj40gLmUyOkKeEpNUVRIiWWjZlCXANJKKezT_lfoy/exec';
 const sf=document.getElementById('sugForm'),st=document.getElementById('sugTexto'),se=document.getElementById('sugErr'),so=document.getElementById('sugOk'),sb=document.getElementById('sugBtn');
 st.addEventListener('input',()=>{se.hidden=true});
@@ -592,7 +685,11 @@ sb.disabled=true;sb.textContent='Enviando…';so.hidden=true;
 try{await fetch(SUG_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams({nome:document.getElementById('sugNome').value.trim(),sugestao:txt})});
 so.textContent='Obrigado! Sua sugestão foi enviada.';st.value=''}catch(err){so.textContent='Não deu para enviar agora. Confira a internet e tente de novo.'}
 so.hidden=false;sb.disabled=false;sb.textContent='Enviar sugestão'});
-document.getElementById('meals').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const i=b.closest('.eat').dataset.m,v=b.dataset.e;let nv;eatSet(E=>{nv=E.m[i]===v?undefined:v;E.m[i]=nv});b.closest('.eat').querySelectorAll('[data-e]').forEach(c=>{const on=c.dataset.e===nv;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});drawK()});
+document.getElementById('meals').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){goRec(g.dataset.go);return}
+const m=e.target.closest('.meal.tap');if(m&&!e.target.closest('.eat')){m.setAttribute('aria-expanded',m.getAttribute('aria-expanded')==='true'?'false':'true');return}
+const b=e.target.closest('[data-e]');if(!b)return;const i=b.closest('.eat').dataset.m,v=b.dataset.e;let nv;eatSet(E=>{nv=E.m[i]===v?undefined:v;E.m[i]=nv});b.closest('.eat').querySelectorAll('[data-e]').forEach(c=>{const on=c.dataset.e===nv;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});drawK()});
+document.getElementById('meals').addEventListener('keydown',e=>{const m=e.target;if(m.classList&&m.classList.contains('tap')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();m.click()}});
+function goRec(id){show('preparos');requestAnimationFrame(()=>{const c=document.getElementById('rec-'+id);if(!c)return;c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')})}
 document.getElementById('kbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 if(b.hasAttribute('data-goset')){show('ajustes');window.scrollTo(0,0);return}
 if(b.hasAttribute('data-xt')){xOpen=!xOpen;drawK();return}
@@ -605,7 +702,21 @@ document.getElementById('pesoNo').addEventListener('click',()=>dlg.close());
 document.getElementById('wForm').addEventListener('submit',e=>{e.preventDefault();const d=document.getElementById('wDate').value,kg=parseFloat(String(document.getElementById('wKg').value).replace(',','.'));if(!d||!(kg>=25&&kg<=250)){document.getElementById('wKg').focus();return}
 W=W.filter(w=>w.d!==d);W.push({d,kg:Math.round(kg*10)/10});W.sort((a,b)=>a.d<b.d?-1:1);saveW();cfg.kg=String(W[W.length-1].kg);save();document.getElementById('wKg').value='';render();drawSet()});
 document.getElementById('wList').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(b){W=W.filter(w=>w.d!==b.dataset.wd);saveW();drawPeso()}});
-clampSel();render();drawSet();
+document.getElementById('rtimes').addEventListener('change',e=>{const i=e.target.dataset.ri;if(i===undefined)return;cfg.rape[+i]=e.target.value;save();drawNext();const ts=rapeTimes(),gl=document.getElementById('glinks');gl.innerHTML=cfg.start&&ts.length?ts.map(t=>'<a class="btn" target="_blank" rel="noopener" href="'+gcal(t)+'">'+hm(t)+'</a>').join(''):'<p class="when">Preencha a data de início e os horários primeiro.</p>'});
+document.getElementById('rtimes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='radd')cfg.rape.push('');else if(b.dataset.rd!==undefined)cfg.rape.splice(+b.dataset.rd,1);save();drawRape();drawNext()});
+document.getElementById('icsBtn').addEventListener('click',()=>{const m=document.getElementById('icsMsg');const ts=rapeTimes();
+if(!cfg.start){m.textContent='Escolha a data de início lá em cima primeiro.';return}if(!ts.length){m.textContent='Preencha pelo menos um horário.';return}
+const url=URL.createObjectURL(new Blob([makeIcs()],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='alarmes-rape.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+m.textContent='Pronto! Abra o arquivo e toque em Adicionar. São '+ts.length+(ts.length>1?' lembretes':' lembrete')+' por dia, durante '+cfg.days+' dias. No Android, se o arquivo não abrir no calendário, use a opção do Google Agenda logo abaixo.'});
+setInterval(tick,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+const newsDlg=document.getElementById('newsDlg');
+const newsDone=()=>{cfg.seenNews=NEWS_V;save();newsDlg.close()};
+document.getElementById('newsOk').addEventListener('click',newsDone);
+document.getElementById('newsGo').addEventListener('click',()=>{newsDone();show('ajustes');window.scrollTo(0,0)});
+document.getElementById('newsList').addEventListener('click',e=>{if(!e.target.closest('[data-newssug]'))return;newsDone();document.querySelector('[data-sug]').click()});
+newsDlg.addEventListener('cancel',()=>{cfg.seenNews=NEWS_V;save()});
+clampSel();render();drawSet();tick();
+if(saved&&cfg.helloDone&&(cfg.seenNews||0)<NEWS_V){document.getElementById('newsList').innerHTML=NEWS.map(n=>'<li>'+n+'</li>').join('');setTimeout(()=>newsDlg.showModal(),600)}
 setTimeout(()=>grid.classList.remove('intro'),1800);
 }
 </script>
